@@ -1,5 +1,5 @@
 """The scene Hyperstorage's preview pictures are taken in: both models on foundations with belts, items and a pioneer for scale.
-Materials here imitate the game's painted, worn factory look; in the game the real factory material does it."""
+The containers wear the game's own textures, from vanilla/ (docs/models.md); what stands round them is imitated."""
 from parts import *
 
 BELT = Path(__file__).resolve().parents[2] / "hyperbelt/vanilla/SM_ConveyorBelt_Mk6.glb"
@@ -10,7 +10,47 @@ METAL = {"chrome": 1, "steel": .85, "grey": .8, "plate": 1, "game": .8}
 ROUGH = {"chrome": .22, "steel": .42, "grey": .45, "primary": .38, "secondary": .45, "rubber": .8, "floor": .85, "plate": .3, "visor": .08}
 
 
+EXPORTS = Path(__file__).resolve().parents[1] / "vanilla/Exports/FactoryGame/Content/FactoryGame"
+
+
+def sheet(m, name, kind="Non-Color"):
+    node = m.node_tree.nodes.new("ShaderNodeTexImage")
+    node.image = bpy.data.images.load(str(EXPORTS / "Buildable/-Shared/Texture" / name), check_existing=True)
+    node.image.colorspace_settings.name = kind
+    return node
+
+
+def game_textures(name):
+    """The factory material with the game's wear, its printed decals, or its pressed panels, in place of the material of that name."""
+    if name == "decal":
+        m = decal_material("new", EXPORTS)
+        rough = sheet(m, "ColorAtlas_Rough.png")
+        m.node_tree.links.new(rough.outputs[0], m.node_tree.nodes["Principled BSDF"].inputs["Roughness"])
+    else:
+        m = game_material("new", exports=EXPORTS)
+    if name == "panel":  # over primary paint everywhere, so that is what shows under the relief
+        nodes, link = m.node_tree.nodes, m.node_tree.links.new
+        cell, split = nodes.new("ShaderNodeCombineXYZ"), next(n for n in nodes if n.type == "SEPXYZ")
+        cell.inputs[0].default_value, cell.inputs[1].default_value = .16, .83
+        link(cell.outputs[0], split.inputs[0])
+        shader = nodes["Principled BSDF"]
+        parts, flat, up, relief = (nodes.new("ShaderNode" + n) for n in ("SeparateColor", "CombineColor", "Math", "NormalMap"))
+        up.operation, up.inputs[0].default_value = "SUBTRACT", 1  # Unreal's green points down
+        link(sheet(m, "PanelAtlas_Nor.png").outputs[0], parts.inputs[0])
+        link(parts.outputs[0], flat.inputs[0]); link(parts.outputs[1], up.inputs[1])
+        link(up.outputs[0], flat.inputs[1]); link(parts.outputs[2], flat.inputs[2])
+        link(flat.outputs[0], relief.inputs["Color"]); link(relief.outputs[0], shader.inputs["Normal"])
+        link(sheet(m, "PanelAtlas_Mask.png").outputs[0], shader.inputs["Alpha"])
+    old = bpy.data.materials.get(name)
+    if old:
+        old.user_remap(m)
+        bpy.data.materials.remove(old)
+    m.name = name
+
+
 def material(name):
+    if name in ("primary", "secondary", "steel", "grey", "chrome", "rubber", "decal", "panel"):
+        return game_textures(name)
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
     tree, new = m.node_tree, m.node_tree.nodes.new

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="#f5f6f8">
+  <!-- Hyperstorage's symbol in the mod list: a Vault's end, with its four ports and their arrows. Rendered to Hyperstorage/Resources/Icon128.png (docs/models.md). -->
+  <path fill-rule="evenodd" d="M27 8H101L120 27V112H8V27ZM22 58H58V28L52 22H28L22 28ZM70 58H106V28L100 22H76L70 28ZM22 104H58V74L52 68H28L22 74ZM70 104H106V74L100 68H76L70 74Z"/>
+  <path d="M40 29 51 42H44V53H36V42H29ZM88 29 99 42H92V53H84V42H77ZM40 75 51 88H44V99H36V88H29ZM88 75 99 88H92V99H84V88H77Z"/>
+  <path d="M16 115H40V121H16ZM88 115H112V121H88Z"/>
+</svg>

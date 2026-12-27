@@ -1,8 +1,9 @@
-"""Hyperstorage's models. Headless Blender 4.3 (authoring only; needs ../tools/blender-parts):
+"""Hyperstorage's models. Headless Blender 4.3 (authoring only; needs ../tools/blender-parts, and vanilla/ for pictures):
 
     blender -b --factory-startup --python scripts/make-models.py -- export            OBJs into assets/, with bounds and triangle counts
     blender -b --factory-startup --python scripts/make-models.py -- look <folder> [size[:view 0-3] ...]   quick pictures
     blender -b --factory-startup --python scripts/make-models.py -- icons [name ...]  build menu icons into assets/icons/
+    blender -b --factory-startup --python scripts/make-models.py -- renders         the same, large, for make-banner.mjs
     blender -b --factory-startup --python scripts/make-models.py -- scene <x.blend>   a lit scene to render with render-preview.py
     blender -b --factory-startup --python scripts/make-models.py -- family <x.blend>  the same with every size in it (its shot: family)
 
@@ -80,6 +81,53 @@ def rod(a, b, radius, cell="steel", sides=8):
     a, b = Vector(a), Vector(b)
     turned([lathe(0, 0, [(0, 0), (radius, 0), (radius, (b - a).length), (0, (b - a).length)], cell, sides)],
            Matrix.Translation(a) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4())
+
+
+# What is used of the game's two sheets of details, which its own buildings wear too: left, top, right, bottom, from the top left.
+# decal: printed, cut out by its alpha (ColorAtlas). panel: pressed into the paint under it (PanelAtlas).
+SHEETS = {
+    "decal": {"hazard": (0, .88, 1, .998), "ficsit": (.813, .447, 1, .497), "ficsit dark": (.813, .5, 1, .55), "arrow": (.255, .444, .373, .544),
+              "cover": (.755, .186, .87, .3), "exclaim": (.626, .758, .75, .869), "electric": (.75, .758, .876, .869), "crush": (.626, .627, .75, .744)},
+    "panel": {"hatch": (.588, .003, .718, .288), "double": (.72, 0, .998, .113), "slats": (.756, .294, .872, .408), "tread": (.151, .11, .399, .36)}}
+CELLS["decal"] = (.666, .3995, .6855, .419)  # a shape made of decal is the white of its red and white tape, where that has no scratches
+SIGNS = ("exclaim", "electric", "crush")  # triangles: their neighbours on the sheet come right up to them
+
+
+def stick(sheet, what, at, facing, size, up=(0, 0, 1), round_z=0.0):
+    """One detail, width and height in size, flat on what is at that point. round_z: bent round the Z axis at that radius instead.
+    The hazard tape runs on for as long as it is wide. Unreal shows a model as its mirror image, so these are made mirrored."""
+    (u0, v0, u1, v1), out = SHEETS[sheet][what], .5
+    if what == "hazard":
+        u1 = u0 + (v1 - v0) * size[0] / size[1]
+    at, n, up = Vector(at), Vector(facing).normalized(), Vector(up).normalized()
+    right = n.cross(up)
+    bm = bmesh.new()
+    layer = bm.loops.layers.uv.new("UVMap")
+    steps = 8 if round_z else 1
+    if what in SIGNS:
+        shapes = [((-1, -1), (1, -1), (0, 1))]
+    else:
+        shapes = [((a, -1), (b, -1), (b, 1), (a, 1)) for a, b in ((2 * i / steps - 1, 2 * (i + 1) / steps - 1) for i in range(steps))]
+    for shape in shapes:
+        corners = []
+        for a, b in shape:
+            if round_z:
+                turn = Matrix.Rotation(right.dot(Vector((-n.y, n.x, 0))) * a * size[0] / 2 / round_z, 4, "Z")
+                corners.append(turn @ (n * (round_z + out)) + Vector((0, 0, at.z + b * size[1] / 2)))
+            else:
+                corners.append(at + n * out + right * a * size[0] / 2 + up * b * size[1] / 2)
+        face = bm.faces.new([bm.verts.new(c) for c in corners])
+        for loop, (a, b) in zip(face.loops, shape):
+            loop[layer].uv = (u0 + (u1 - u0) * (a + 1) / 2, 1 - (v1 + (v0 - v1) * (b + 1) / 2))
+        face.normal_update()
+        if face.normal.dot(n) < 0:
+            face.normal_flip()
+    mesh = bpy.data.meshes.new(sheet)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(sheet, mesh)
+    bpy.context.collection.objects.link(obj)
+    mesh.materials.append(bpy.data.materials.get(sheet) or bpy.data.materials.new(sheet))
 
 
 def bolt(at, facing, radius=4):
@@ -174,9 +222,12 @@ def bay(shell, y0, y1, kind, door=False):
                         louvre = box((0, 0, 0), (9, w - 20, 3), "steel", .6)
                         turned([louvre], Matrix.Translation((x, c, z1 - 80 + i * 11)) @ Matrix.Rotation(s * .6, 4, "Y"))
                     box((x, c, z0 + (z1 - z0) * .28), (5, w - 22, (z1 - z0) * .3), "primary", 2)
-                elif kind == 1:  # pressed ribs
-                    for i in (-1, 1):
-                        box((x, c + i * w * .22, z), (7, w * .2, z1 - z0 - 36), "primary", 3)
+                    if z0 == cuts[0] and z1 - z0 > 150:
+                        stick("decal", "exclaim" if d > 0 else "crush", (x + s * 2.5, c, z0 + (z1 - z0) * .28), (s, 0, 0), (44, 40))
+                elif kind == 1:  # a pressed hatch
+                    high = min(z1 - z0 - 56, (w - 10) * 2.6)
+                    stick("panel", "hatch", (x, c, z1 - 14 - high / 2), (s, 0, 0), (w - 10, high))
+                    stick("decal", "ficsit", (x, c, z0 + 24), (s, 0, 0), (40, 10.7))
                 else:  # a hatch with hinges and a handle
                     prism(cut(c, z, w - 14, z1 - z0 - 30, 9), *sorted((x - s * 4, x + s * 3)), "primary", 0, 2)
                     for h in (-1, 1):
@@ -184,6 +235,10 @@ def bay(shell, y0, y1, kind, door=False):
                     rod((x + s * 4.5, c + d * (w / 2 - 20), z - 18), (x + s * 4.5, c + d * (w / 2 - 20), z + 18), 2.2, "chrome", 8)
                     for h in (-18, 18):
                         box((x + s * 2, c + d * (w / 2 - 20), z + h), (8, 6, 5), "steel", 1)
+                    if z1 - z0 > 150:
+                        stick("panel", "slats", (x + s * 3, c - d * 3, z1 - 56), (s, 0, 0), (w - 26, w - 26))
+                    if z0 == cuts[0] and z1 - z0 > 120:
+                        stick("decal", *(("electric", (x + s * 3, c - d * 3, z0 + 50), (s, 0, 0), (40, 37)) if d > 0 else ("cover", (x + s * 3, c - d * 3, z0 + 50), (s, 0, 0), (40, 40))))
                 for dz in (z0 + 9, z1 - 9):
                     bolt((x, a + 8, dz), (s, 0, 0), 2.2)
                     bolt((x, b - 8, dz), (s, 0, 0), 2.2)
@@ -191,6 +246,12 @@ def bay(shell, y0, y1, kind, door=False):
         shell.skin(edge, 5, 56, y0 + 4, y1 - 4, "primary", 6)
         shell.skin(edge, 61, -5, y0 + 4, y1 - 4, "primary", 9)
         shell.skin(edge, 24, 37, y0 + 26, y1 - 26, "secondary", 3, 10, 1.5)
+        P, Q = (Vector(p) for p in shell.outline(0)[edge:edge + 2])
+        along, s = (Q - P).normalized(), 1 if edge == 3 else -1
+        x, z = P + along * ((61 + (Q - P).length - 5) / 2) - Vector((along.y, -along.x)) * 9
+        stick("panel", "double", (x, mid, z), (s, 0, 1), (min(wide, 300) - 26, 42), (-s, 0, 1))
+        if kind != 1:
+            stick("decal", "ficsit", (x + s * .3, mid, z + .3), (s, 0, 1), (86, 23), (-s, 0, 1))
     for edge in (1, 7):
         shell.skin(edge, 3, -3, y0 + 3, y1 - 3, "secondary", 7)
     shell.skin(0, 2, -2, y0, y1, "secondary", 12)
@@ -206,6 +267,7 @@ def roof(shell, y0, y1, kind):
             for s in (-1, 1):
                 x, y = s * (x1 - 58), mid + (wide / 2 - 58) * (1 if mid > 0 else -1)
                 box((x, y, top - 9), (104, 104, 14), "primary", 3)
+                stick("panel", "tread", (x, y, top - 2), (0, 0, 1), (68, 68), (0, 1, 0))
                 for a in (-1, 1):
                     for b in (-1, 1):
                         bolt((x + a * 41, y + b * 41, top - 2), (0, 0, 1), 3)
@@ -219,6 +281,8 @@ def roof(shell, y0, y1, kind):
             box((c + d * (step / 2 - 38), mid, top - 12), (62, wide - 10, 14), "primary", 3)
             for q in (-1, 1):
                 box((c + d * (step / 2 - 38), mid + q * wide * .24, top - 4.5), (40, wide * .3, 4), "primary", 1.5)
+                for part in (-1, 1):
+                    stick("panel", "tread", (c + d * (step / 2 - 38), mid + q * wide * .24 + part * wide * .07, top - 2.5), (0, 0, 1), (35, wide * .13), (0, 1, 0))
         inner = step - 150
         what = (kind + i) % 3
         if what == 0:  # a fan under a grille
@@ -265,8 +329,9 @@ def side_port(shell, mid, wide):
     if high - low > 60:  # armour over it, where a taller size has a wall left
         for z0, z1 in ((low, (low + high) / 2 - 3), ((low + high) / 2 + 3, high)):
             box((shell.w - 16, mid, (z0 + z1) / 2), (20, wide - 8, z1 - z0), "primary", 3)
-            for i in (-1, 0, 1):
-                box((shell.w - 6, mid + i * wide * .28, (z0 + z1) / 2), (7, wide * .16, z1 - z0 - 40), "primary", 3)
+            stick("panel", "double", (shell.w - 6, mid, (z0 + z1) / 2), (1, 0, 0), (wide - 34, min(z1 - z0 - 28, (wide - 34) * .55)))
+            if z0 > low:
+                stick("decal", "ficsit", (shell.w - 5.7, mid, (z0 + z1) / 2), (1, 0, 0), (112, 30))
             for d in (-1, 1):
                 for z in (z0 + 9, z1 - 9):
                     bolt((shell.w - 6, mid + d * (wide / 2 - 12), z), (1, 0, 0), 2.6)
@@ -282,6 +347,8 @@ def port(x, floor, out, bare=False, back=300):
     prism(cut(x, z, 224, 218, 35), -480, -466, "secondary", 1, 3, cut(x, z, 199, 195, 28))
     prism(cut(x, z, 204, 200, 29), -466, -back, "rubber", 1, 0, cut(x, z, 196, 192, 27))
     prism(cut(x, z, 200, 196, 28), -back - 4, -back, "rubber", 1, 0)
+    for s in (-1, 1):  # hazard tape down both sides of the mouth
+        stick("decal", "hazard", (x + s * 105.8, -480, z), (0, -1, 0), (134, 10), (s, 0, 0))
     for y in (-446, -372):  # hoops inside the tunnel, the first lit
         prism(cut(x, z, 200, 196, 28), y, y + 7, "glow" if y == -372 else "steel", 1, 0, cut(x, z, 188, 184, 25))
     for side in (-1, 1):
@@ -317,7 +384,9 @@ def end(shell, ports, out):
             box((s * (shell.w - 19.5), -440, (a + b) / 2), (17, 6, b - a), "primary", 2)
     span = shell.w - SHOULDER - 20
     box((0, -440, shell.top - 19.5), (span * 1.5, 6, 17), "primary", 2)
-    box((0, -440, LOW + 19.5), (span * 1.5, 6, 15), "amber", 2)
+    stick("decal", "ficsit dark", (0, -443, shell.top - 19.5), (0, -1, 0), (52, 13.9))
+    box((0, -440, LOW + 19.5), (span * 1.5, 6, 15), "steel", 2)
+    stick("decal", "hazard", (0, -443, LOW + 19.5), (0, -1, 0), (span * 1.5 - 5, 12))
     prism(shell.outline(30), -402, -394, "secondary", 1, 0, shell.outline(31)) # closes the seam behind the frame
     w, hi = shell.w - 34, shell.top - 34
     holes = {round(x) for x, _ in ports}
@@ -351,6 +420,7 @@ def end(shell, ports, out):
             for i in range(4):
                 box((c, -411.5, floor + 240 + i * 14), (b - a - 22, 3, 6), "rubber", 0)
             box((c, -404, floor + 102), (b - a, 14, 34), "primary", 3)
+            stick("decal", "arrow", (c, -411, floor + 102), (0, -1, 0), (28, 24), (0, 0, 1) if s * (1 if out else -1) < 0 else (0, 0, -1))  # into the port, or out of it
             # A locking piston between them.
             lathe(c, -412, [(0, floor + 124), (15, floor + 124), (17, floor + 130), (17, floor + 176), (13, floor + 182), (0, floor + 182)], "secondary", 18)
             lathe(c, -412, [(0, floor + 180), (7.5, floor + 180), (7.5, floor + 214), (0, floor + 214)], "chrome", 14)
@@ -388,8 +458,7 @@ def blank(shell, out):
         c, wide = s * 347, 202
         # Below: a ribbed plate between two louvred ones.
         box((c, -405, 210), (wide, 16, 150), "primary", 3)
-        for i in range(4):
-            box((c + (i - 1.5) * 46, -414, 210), (22, 8, 122), "primary", 3)
+        stick("panel", "double", (c, -413, 210), (0, -1, 0), (wide - 16, 126))
         for z in (105, 312):
             box((c, -405, z), (wide, 16, 46), "primary", 3)
             for i in range(3):
@@ -397,6 +466,8 @@ def blank(shell, out):
         # Above: a hatch with hinges and a wheel, and a vent over it.
         prism(cut(c, 524, wide, 180, 16), -412, -396, "primary", 1, 3)
         prism(cut(c, 524, wide - 34, 146, 12), -419, -410, "primary", 1, 2.5)
+        stick("decal", "crush", (c + s * 52, -419, 484), (0, -1, 0), (46, 43))
+        stick("decal", "ficsit", (c - s * 24, -419, 470), (0, -1, 0), (62, 16.6))
         for h in (-1, 1):
             box((c + s * (wide / 2 - 8), -417, 524 + h * 52), (22, 14, 26), "steel", 2)
             for d in (-1, 1):
@@ -415,16 +486,16 @@ def blank(shell, out):
         for z in (-1, 1):
             bolt((x * 187, -424, 583 + z * 95), (0, -1, 0), 4)
             bolt((x * 120, -424, 583 + z * 147), (0, -1, 0), 4)
-    front = -413
-    box((0, front, 584), (276, 14, 17), "primary", 2)
-    head = lambda x, z, d, k: prism([(x - k, z), (x + k, z), (x, z + d * k * 1.35)], front - 7, front + 7, "primary", 1, 2)
+    front = -413  # white, so it stands out from both paints
+    box((0, front, 584), (276, 16.5, 17), "decal", 2)
+    head = lambda x, z, d, k: prism([(x - k, z), (x + k, z), (x, z + d * k * 1.35)], front - 9.5, front + 7, "decal", 1, 2)
     if out:  # joined, and down to the port
-        box((0, front, 540), (24, 14, 76), "primary", 2)
+        box((0, front, 540), (24, 14, 76), "decal", 2)
         head(0, 506, -1, 32)
     else:
-        box((0, front, 520), (24, 14, 116), "primary", 2)
+        box((0, front, 520), (24, 14, 116), "decal", 2)
     for x in (-129, -43, 43, 129):
-        box((x, front, 622 if not out else 648), (17, 14, 78), "primary", 2)
+        box((x, front, 622 if not out else 648), (17, 14, 78), "decal", 2)
         head(x, 656 if not out else 626, -1 if out else 1, 25)
 
 
@@ -472,17 +543,21 @@ def tank(base):
                     c0, c1 = b0 + 13.8 * k + .4, b0 + 13.8 * (k + 1) - .4
                     arc(r - 24, r, c0, c1, z0, z1, "primary", 2.5)
                     look = (tier + k + half + quarter) % 3
+                    middle = math.radians((c0 + c1) / 2)
+                    face = lambda out, z: (out * math.cos(middle), out * math.sin(middle), z)
                     if look == 0:  # louvres in a dark recess
                         arc(r - 2, r + 1.5, c0 + 2, c1 - 2, z1 - 96, z1 - 20, "rubber", 0)
                         for i in range(5):
                             arc(r - 2, r + 6, c0 + 2.4, c1 - 2.4, z1 - 88 + i * 14, z1 - 82 + i * 14, "steel", 0)
                         arc(r - 2, r + 4, c0 + 2, c1 - 2, z0 + 20, z0 + 140, "primary", 1.5)
-                    elif look == 1:  # pressed ribs
-                        for i in (.12, .56):
-                            arc(r - 2, r + 5, c0 + 13 * i, c0 + 13 * (i + .3), z0 + 22, z1 - 22, "primary", 2.5, steps=2)
+                        stick("decal", ("exclaim", "crush", "electric")[tier], face(r + 4, z0 + 80), face(1, 0), (50, 46))
+                    elif look == 1:  # a pressed hatch
+                        stick("panel", "hatch", face(r, z1 - 112), face(1, 0), (82, 180), round_z=r)
+                        stick("decal", "ficsit", face(r, z0 + 40), face(1, 0), (68, 18), round_z=r)
                     else:  # a framed panel
                         arc(r - 2, r + 4, c0 + 1.8, c1 - 1.8, z0 + 18, z1 - 18, "primary", 2)
                         arc(r - 2, r + 6.5, c0 + 3.4, c1 - 3.4, z0 + 120, z1 - 44, "primary", 2)
+                        stick("panel", "slats", face(r + 6.5, z1 - 72), face(1, 0), (38, 38))
                         arc(r - 2, r + 7, c0 + 3.4, c1 - 3.4, z0 + 44, z0 + 78, "secondary", 1.5)
                     for a in (c0 + 1.1, c1 - 1.1):
                         for z in (z0 + 9, z1 - 9):
@@ -535,6 +610,7 @@ def tank(base):
             for i in range(5):
                 box((r + 64.5, 0, high - 104 + i * 13), (6, 80, 4), "steel", .6)
             box((r + 63, 0, low + 104), (6, 78, 120), "primary", 2)
+            stick("decal", "crush", (r + 66, 0, low + 112), (1, 0, 0), (54, 50))
         for z in floors:
             box((r + 54, 0, z), (22, 160, 24), "steel", 3)
             for s in (-1, 1):
@@ -542,7 +618,8 @@ def tank(base):
         # Its head, over the eave and into the roof.
         prism([(r - 170, 1420), (r + 66, 1392), (r + 66, 1440), (r + 40, 1470), (r - 170, 1536)], -80, 80, "secondary", 1, 4)
         prism([(r - 158, 1534), (r + 36, 1473), (r + 36, 1480), (r - 158, 1541)], -64, 64, "primary", 1, 2)
-        box((r + 67, 0, 1416), (6, 118, 26), "amber", 2)
+        box((r + 67, 0, 1416), (6, 118, 26), "steel", 2)
+        stick("decal", "hazard", (r + 70, 0, 1416), (1, 0, 0), (113, 22))
     for angle in (90, 270):
         at(angle, elevator)
 
@@ -682,8 +759,8 @@ ICON_LIGHTS = ((14, .6, (.93, .96, 1), (.1, 1, 1.1)), (1.6, .8, (.85, .9, 1), (.
                (1.1, 1, (.85, .88, 1), (1, .2, .35)))
 
 
-def icon(name):
-    """Transparent, in the pictures' materials: 512 for the build menu's card, 256 for its list."""
+def icon(name, files):
+    """Transparent, in the game's own textures (vanilla/), at each size in files."""
     import preview_scene
     parts = model(name)
     for used in {o.data.materials[0].name for o in parts}:
@@ -727,9 +804,9 @@ def icon(name):
     scene.render.film_transparent = True
     scene.render.engine = "CYCLES"  # EEVEE leaves purple specks when there is no graphics card
     scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.max_bounces = 192, False, 4
-    for size in (512, 256):
+    for size, file in files.items():
         scene.render.resolution_x = scene.render.resolution_y = size
-        scene.render.filepath = str(ROOT / ("assets/icons/T_Hyperstorage%s_%d.png" % (name, size)))
+        scene.render.filepath = str(ROOT / file)
         bpy.ops.render.render(write_still=True)
 
 
@@ -762,7 +839,11 @@ def main():
         (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
         for name in args[1:] or SIZES:
             clear()
-            icon(name)
+            icon(name, {size: "assets/icons/T_Hyperstorage%s_%d.png" % (name, size) for size in (512, 256)})  # the build menu's card and list
+    elif args[0] == "renders":
+        for name in args[1:] or ("Vault", "Silo", "Standard"):
+            clear()
+            icon(name, {1100: "docs/media/render-%s.png" % name.lower()})
     elif args[0] == "look":  # look <folder>: quick pictures of the port side
         import preview_scene
         views = [(1, -.5, .3), (-.6, -1, .35), (.6, 1, .5), (-1, .35, .6)]

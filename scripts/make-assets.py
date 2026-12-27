@@ -75,7 +75,8 @@ def light(name, colour):
 
 
 lights = {name: light(name, colour) for name, colour in built["lights"].items()}
-slots = {"factory": vanilla("-Shared/Material/MI_Factory_Base_01")}
+slots = {"factory": vanilla("-Shared/Material/MI_Factory_Base_01"),
+         "decal": vanilla("Buildable/-Shared/Material/DecalColor_Masked"), "panel": vanilla("Buildable/-Shared/Material/Decal_Normal")}
 
 options = unreal.FbxImportUI()
 options.import_mesh = True
