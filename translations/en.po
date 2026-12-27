@@ -1,0 +1,387 @@
+# Hyperstorage English translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hyperstorage\n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,AddItem"
+msgid "+ Item"
+msgstr "+ Item"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Blocked"
+msgid "Stopped: Leftovers is blocked. Its belt is full or too slow."
+msgstr "Stopped: Leftovers is blocked. Its belt is full or too slow."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Bottom"
+msgid "Bottom"
+msgstr "Bottom"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,BottomLeft"
+msgid "Bottom left"
+msgstr "Bottom left"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,BottomRight"
+msgid "Bottom right"
+msgstr "Bottom right"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Cancel"
+msgid "Cancel"
+msgstr "Cancel"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Chosen"
+msgid "{0} of {1} chosen"
+msgstr "{0} of {1} chosen"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Collector"
+msgid "Hyperstorage Collector Vault"
+msgstr "Hyperstorage Collector Vault"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,CollectorInfo"
+msgid "Holds 200 stacks. Four belts in, one out."
+msgstr "Holds 200 stacks. Four belts in, one out."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Contents"
+msgid "Contents"
+msgstr "Contents"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Copy"
+msgid "Copy"
+msgstr "Copy"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Done"
+msgid "Done"
+msgstr "Done"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Double"
+msgid "Hyperstorage Double Container"
+msgstr "Hyperstorage Double Container"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,DoubleInfo"
+msgid "Holds 96 stacks. Low and wide: two belts in, two out, side by side."
+msgstr "Holds 96 stacks. Low and wide: two belts in, two out, side by side."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Fine"
+msgid "{0} full"
+msgstr "{0} full"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,FirstItem"
+msgid "The first item that arrives"
+msgstr "The first item that arrives"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveAnything"
+msgid "Anything"
+msgstr "Anything"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveLeftovers"
+msgid "Leftovers"
+msgstr "Leftovers"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveOff"
+msgid "Off"
+msgstr "Off"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveOnly"
+msgid "Only these"
+msgstr "Only these"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GivesNothing"
+msgid "Nothing yet"
+msgstr "Nothing yet"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Half"
+msgid "Hyperstorage Half Container"
+msgstr "Hyperstorage Half Container"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,HalfInfo"
+msgid "Holds 24 stacks, as many as the game's Storage Container, in half its length. One belt in, one out."
+msgstr "Holds 24 stacks, as many as the game's Storage Container, in half its length. One belt in, one out."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InHere"
+msgid "in this container"
+msgstr "in this container"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Input"
+msgid "Input"
+msgstr "Input"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InputOff"
+msgid "{0}: off"
+msgstr "{0}: off"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InputOn"
+msgid "{0}: on"
+msgstr "{0}: on"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InputsLabel"
+msgid "INPUTS"
+msgstr "INPUTS"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepAnything"
+msgid "Anything"
+msgstr "Anything"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepAsked"
+msgid "What the outputs give"
+msgstr "What the outputs give"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepExcept"
+msgid "All but these"
+msgstr "All but these"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepOnly"
+msgid "Only these"
+msgstr "Only these"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepsLabel"
+msgid "WHAT IT KEEPS"
+msgstr "WHAT IT KEEPS"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Keys"
+msgid "{0} or Esc closes without saving"
+msgstr "{0} or Esc closes without saving"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,LeaveLabel"
+msgid "LEAVE IN HERE"
+msgstr "LEAVE IN HERE"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,LeaveNone"
+msgid "nothing"
+msgstr "nothing"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Left"
+msgid "Left"
+msgstr "Left"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,LeftoversHint"
+msgid "Leftovers: what the container doesn't keep or has no room for."
+msgstr "Leftovers: what the container doesn't keep or has no room for."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Most"
+msgid "At most, of each item"
+msgstr "At most, of each item"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,NoItems"
+msgid "No items chosen"
+msgstr "No items chosen"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,NoLimit"
+msgid "no limit"
+msgstr "no limit"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,NoWay"
+msgid "Stopped: an item it doesn't keep is waiting, and no Leftovers output has a belt."
+msgstr "Stopped: an item it doesn't keep is waiting, and no Leftovers output has a belt."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,OpenRules"
+msgid "Rules"
+msgstr "Rules"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Output"
+msgid "Output"
+msgstr "Output"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,OutputsLabel"
+msgid "WHAT EACH OUTPUT GIVES"
+msgstr "WHAT EACH OUTPUT GIVES"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Paste"
+msgid "Paste"
+msgstr "Paste"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetNormal"
+msgid "Normal"
+msgstr "Normal"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetNormalWhat"
+msgid "keeps and gives anything"
+msgstr "keeps and gives anything"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetOne"
+msgid "One item"
+msgstr "One item"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetOneWhat"
+msgid "the first one that arrives"
+msgstr "the first one that arrives"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetOverflow"
+msgid "Overflow"
+msgstr "Overflow"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetOverflowWhat"
+msgid "fills up, then passes on"
+msgstr "fills up, then passes on"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetSorter"
+msgid "Sorter"
+msgstr "Sorter"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetSorterWhat"
+msgid "an item for each output"
+msgstr "an item for each output"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetsLabel"
+msgid "START FROM"
+msgstr "START FROM"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Right"
+msgid "Right"
+msgstr "Right"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,RulesTitle"
+msgid "{0}: rules"
+msgstr "{0}: rules"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Save"
+msgid "Save"
+msgstr "Save"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,Schematic"
+msgid "Hyperstorage"
+msgstr "Hyperstorage"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Search"
+msgid "Search items"
+msgstr "Search items"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,SidePort"
+msgid "Side port"
+msgstr "Side port"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Silo"
+msgid "Hyperstorage Silo"
+msgstr "Hyperstorage Silo"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,SiloInfo"
+msgid "Holds 1,000,000 of a single item. Two belts in, two out."
+msgstr "Holds 1,000,000 of a single item. Two belts in, two out."
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Splitter"
+msgid "Hyperstorage Splitter Vault"
+msgstr "Hyperstorage Splitter Vault"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,SplitterInfo"
+msgid "Holds 200 stacks. One belt in, four out."
+msgstr "Holds 200 stacks. One belt in, four out."
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Standard"
+msgid "Hyperstorage Container"
+msgstr "Hyperstorage Container"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,StandardInfo"
+msgid "Holds 48 stacks in the space of the game's Storage Container. One belt in, one out."
+msgstr "Holds 48 stacks in the space of the game's Storage Container. One belt in, one out."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,TakeOut"
+msgid "{0} (click to take it off the list)"
+msgstr "{0} (click to take it off the list)"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Tall"
+msgid "Hyperstorage Tall Container"
+msgstr "Hyperstorage Tall Container"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,TallInfo"
+msgid "Holds 96 stacks in the space of the game's Industrial Storage Container. Two belts in, two out, one above the other."
+msgstr "Holds 96 stacks in the space of the game's Industrial Storage Container. Two belts in, two out, one above the other."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Top"
+msgid "Top"
+msgstr "Top"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,TopLeft"
+msgid "Top left"
+msgstr "Top left"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,TopRight"
+msgid "Top right"
+msgstr "Top right"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Vault"
+msgid "Hyperstorage Vault"
+msgstr "Hyperstorage Vault"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,VaultInfo"
+msgid "Holds 200 stacks. Four belts in, four out."
+msgstr "Holds 200 stacks. Four belts in, four out."
+

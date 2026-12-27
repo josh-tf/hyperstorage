@@ -1,0 +1,27 @@
+{
+  "FileVersion": 3,
+  "Version": 0,
+  "VersionName": "0.1.0",
+  "SemVersion": "0.1.0",
+  "FriendlyName": "Hyperstorage",
+  "Description": "Storage containers in eight sizes, with rules for what each one keeps, what each output gives and where the rest goes.",
+  "CreatedBy": "josh-tf",
+  "CreatedByURL": "https://github.com/josh-tf",
+  "DocsURL": "https://github.com/josh-tf/hyperstorage",
+  "SupportURL": "https://github.com/josh-tf/hyperstorage/issues",
+  "Category": "Storage",
+  "CanContainContent": true,
+  "EnabledByDefault": true,
+  "IsBetaVersion": true,
+  "GameVersion": ">=520140",
+  "AcceptsAnyRemoteVersion": false,
+  "Modules": [
+    { "Name": "Hyperstorage", "Type": "Runtime", "LoadingPhase": "PostDefault" }
+  ],
+  "LocalizationTargets": [
+    { "Name": "Hyperstorage", "LoadingPolicy": "Always", "ConfigGenerationPolicy": "Never" }
+  ],
+  "Plugins": [
+    { "Name": "SML", "Enabled": true, "SemVersion": "^3.12.1" }
+  ]
+}

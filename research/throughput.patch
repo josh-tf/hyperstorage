@@ -1,0 +1,144 @@
+diff --git a/Hyperbelt/Source/Hyperbelt/Private/SelfTest.inl b/Hyperbelt/Source/Hyperbelt/Private/SelfTest.inl
+index 2937d19..e3d9091 100644
+--- a/Hyperbelt/Source/Hyperbelt/Private/SelfTest.inl
++++ b/Hyperbelt/Source/Hyperbelt/Private/SelfTest.inl
+@@ -49,6 +49,8 @@ struct FHyperbeltSelfTest
+     }
+     static void Run(AHyperbeltSubsystem *Store)
+     {
++        Through(Store, 0);
++        return;
+         const FPlayerInfoHandle A = Player(101), B = Player(102);
+         if (Store->PlayerSpeeds.Num())
+         {
+@@ -233,4 +235,130 @@ struct FHyperbeltSelfTest
+             });
+         });
+     }
++
++    // --- Throughput of containers, for Hyperstorage -------------------------------------------------------------------
++    struct FCase { const TCHAR *What; int32 Slots, Ins, Outs; float Rate; int32 FullSlots, LastSlots; };
++    struct FLane { AFGBuildableStorage *Box; AFGBuildableConveyorBelt *Line; };
++    static AFGBuildableStorage *BoxWith(UWorld *World, const FVector &At, int32 Slots, int32 Ins, int32 Outs)
++    {
++        UClass *Class = LoadClass<AFGBuildableStorage>(nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk1/Build_StorageContainerMk1.Build_StorageContainerMk1_C"));
++        auto *Box = Cast<AFGBuildableStorage>(AFGBuildableSubsystem::Get(World)->BeginSpawnBuildable(Class, FTransform(At)));
++        // Extra ports have to be there before BeginPlay, when the game caches the inputs. One of each comes with the class.
++        for (int32 N = 1; N < FMath::Max(Ins, Outs); ++N)
++            for (const bool bIn : {true, false})
++                if (N < (bIn ? Ins : Outs))
++                {
++                    auto *Port = NewObject<UFGFactoryConnectionComponent>(Box, *FString::Printf(TEXT("%s%d"), bIn ? TEXT("ExtraIn") : TEXT("ExtraOut"), N));
++                    Port->SetupAttachment(Box->GetRootComponent());
++                    Port->SetRelativeLocation(FVector(0, bIn ? -400 : 400, 100 + 400 * N));
++                    Port->SetDirection(bIn ? EFactoryConnectionDirection::FCD_INPUT : EFactoryConnectionDirection::FCD_OUTPUT);
++                    Port->RegisterComponent();
++                }
++        Box->FinishSpawning(FTransform(At));
++        Box->GetStorageInventory()->Resize(Slots);
++        for (UFGFactoryConnectionComponent *Port : Ports(Box, EFactoryConnectionDirection::FCD_OUTPUT))
++            Port->SetInventory(Box->GetStorageInventory());
++        return Box;
++    }
++    static TArray<UFGFactoryConnectionComponent *> Ports(AFGBuildableFactory *Of, EFactoryConnectionDirection Way)
++    {
++        TArray<UFGFactoryConnectionComponent *> All;
++        Of->GetComponents(All);
++        return All.FilterByPredicate([Way](const UFGFactoryConnectionComponent *Each) { return Each->GetDirection() == Way; });
++    }
++    static void After(AHyperbeltSubsystem *Store, float Seconds, TFunction<void()> Then)
++    {
++        FTimerHandle Timer;
++        Store->GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(Store, MoveTemp(Then)), Seconds, false);
++    }
++    static void Through(AHyperbeltSubsystem *Store, int32 Number)
++    {
++        static const FCase Cases[] = {
++            {TEXT("baseline, belt only"), 24, 0, 0, 240000, 0, 0},
++            {TEXT("24 slots 1/1"), 24, 1, 1, 120000, 0, 0},
++            {TEXT("24 slots 1/1"), 24, 1, 1, 240000, 0, 0},
++            {TEXT("500 slots 1/1"), 500, 1, 1, 240000, 0, 0},
++            {TEXT("48 slots 4/4"), 48, 4, 4, 240000, 0, 0},
++            {TEXT("500 slots 4/4"), 500, 4, 4, 240000, 0, 0},
++            {TEXT("500 slots 1/4"), 500, 1, 4, 240000, 0, 0},
++            {TEXT("500 slots 4/1"), 500, 4, 1, 240000, 0, 0},
++            {TEXT("24 slots fill only"), 24, 1, 0, 240000, 0, 0},
++            {TEXT("500 slots, 300 full, fill only"), 500, 1, 0, 240000, 300, 0},
++            {TEXT("500 slots 4/0, 300 full, fill only"), 500, 4, 0, 240000, 300, 0},
++            {TEXT("500 slots, only the last 200 used, drain only"), 500, 0, 1, 240000, 0, 200},
++            {TEXT("2000 slots, 1800 full, fill only"), 2000, 1, 0, 240000, 1800, 0},
++            {TEXT("2000 slots, only the last 200 used, drain only"), 2000, 0, 1, 240000, 0, 200},
++        };
++        if (Number >= UE_ARRAY_COUNT(Cases))
++        {
++            UE_LOG(LogHyperbelt, Display, TEXT("SELFTEST done"));
++            return;
++        }
++        const FCase &Case = Cases[Number];
++        UWorld *World = Store->GetWorld();
++        const FVector At(0, 0, 60000);
++        const bool bBare = Case.Ins + Case.Outs == 0; // source, one belt, target
++        AFGBuildableStorage *Box = bBare ? nullptr : BoxWith(World, At, Case.Slots, Case.Ins, Case.Outs);
++        TArray<FLane> From, To;
++        const auto Fill = [](AFGBuildableStorage *Each, int32 First, int32 Last) {
++            for (int32 Slot = First; Slot < Last; ++Slot)
++                Each->GetStorageInventory()->AddStackToIndex(Slot, FInventoryStack(200, FFed::Plate()), false);
++        };
++        const auto Join = [&](UFGFactoryConnectionComponent *A, UFGFactoryConnectionComponent *B, const FVector &Where) {
++            AFGBuildableConveyorBelt *Line = Belt(World, Where, Player(103));
++            Line->GetConnection0()->SetConnection(A);
++            Line->GetConnection1()->SetConnection(B);
++            Store->SetRunSpeed(Line, Case.Rate);
++            return Line;
++        };
++        for (int32 N = 0; N < FMath::Max(Case.Ins, bBare ? 1 : 0); ++N)
++        {
++            AFGBuildableStorage *Source = BoxWith(World, At + FVector(-5000, 3000 * N, 0), 500, 1, 1);
++            Fill(Source, 0, 500);
++            if (bBare)
++            {
++                AFGBuildableStorage *Target = BoxWith(World, At + FVector(5000, 0, 0), 500, 1, 1);
++                To.Add({Target, Join(Ports(Source, EFactoryConnectionDirection::FCD_OUTPUT)[0], Ports(Target, EFactoryConnectionDirection::FCD_INPUT)[0], At)});
++                From.Add({Source, nullptr});
++            }
++            else
++                From.Add({Source, Join(Ports(Source, EFactoryConnectionDirection::FCD_OUTPUT)[0], Ports(Box, EFactoryConnectionDirection::FCD_INPUT)[N], At + FVector(-2500, 3000 * N, 0))});
++        }
++        for (int32 N = 0; N < Case.Outs; ++N)
++        {
++            AFGBuildableStorage *Target = BoxWith(World, At + FVector(5000, 3000 * N, 0), 500, 1, 1);
++            To.Add({Target, Join(Ports(Box, EFactoryConnectionDirection::FCD_OUTPUT)[N], Ports(Target, EFactoryConnectionDirection::FCD_INPUT)[0], At + FVector(2500, 3000 * N, 0))});
++        }
++        if (Box)
++        {
++            Fill(Box, 0, Case.FullSlots);
++            Fill(Box, Case.Slots - Case.LastSlots, Case.Slots);
++        }
++        const auto Sum = [](const TArray<FLane> &Lanes) { int32 All = 0; for (const FLane &Each : Lanes) All += FFed::Count(Each.Box); return All; };
++        After(Store, 2.f, [=, &Case] {
++            const int32 Out0 = Sum(From), In0 = Sum(To), Box0 = Box ? FFed::Count(Box) : 0;
++            const uint64 Cycles0 = StepCycles, Frame0 = GFrameCounter;
++            const uint32 Pass0 = PassFrames;
++            const double Time0 = World->GetTimeSeconds(), Real0 = FPlatformTime::Seconds();
++            After(Store, 8.f, [=, &Case] {
++                const double Minutes = (World->GetTimeSeconds() - Time0) / 60;
++                const uint32 Frames = PassFrames - Pass0;
++                const bool bReset = PassFrames < Pass0; // the once a minute log line zeroed the counters
++                UE_LOG(LogHyperbelt, Display, TEXT("SELFTEST through | %s | belt %.0f | in %.0f | box %+.0f | out %.0f | %.3f ms a frame%s | %.1f fps | left in ends %d"), Case.What, Case.Rate,
++                       (Out0 - Sum(From)) / Minutes, Box ? (FFed::Count(Box) - Box0) / Minutes : 0., (Sum(To) - In0) / Minutes,
++                       bReset ? -1. : FPlatformTime::ToMilliseconds64(StepCycles - Cycles0) / FMath::Max(Frames, 1u), bReset ? TEXT(" (reset)") : TEXT(""),
++                       (GFrameCounter - Frame0) / (FPlatformTime::Seconds() - Real0), Sum(From) + Sum(To));
++                for (const TArray<FLane> *Lanes : {&From, &To})
++                    for (const FLane &Each : *Lanes)
++                    {
++                        if (Each.Line)
++                            Each.Line->Destroy();
++                        Each.Box->Destroy();
++                    }
++                if (Box)
++                    Box->Destroy();
++                After(Store, 1.f, [=] { Through(Store, Number + 1); });
++            });
++        });
++    }
+ };
