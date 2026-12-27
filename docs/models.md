@@ -10,7 +10,7 @@ blender -b --factory-startup --python scripts/make-models.py -- export
 blender -b --factory-startup --python scripts/make-models.py -- icons            # or only some: icons Silo Vault
 ```
 
-The picture with belts is rendered from a lit scene:
+For a look at the models in a lit scene, with belts:
 
 ```bash
 blender -b --factory-startup --python scripts/make-models.py -- scene scene.blend

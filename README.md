@@ -12,7 +12,7 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 2. Connect belts as usual. Without rules it works as the game's do.
 3. Use the container (the interact key) and press **Rules**.
 
-![A Standard container and a Vault, with belts](docs/media/containers.png)
+![A Silo in the game with 578,019 copper ingots in it, beside a Vault, a Splitter Vault and the game's own containers](docs/media/containers.jpg)
 
 ## The containers
 

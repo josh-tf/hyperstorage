@@ -28,7 +28,7 @@ Storage containers in eight sizes, from half a container to a Silo that holds a 
 
 The game's Storage Container holds 24 stacks and its Industrial one 48. Every size also has a **side port**, one more output that gives Leftovers until you change it.
 
-<img alt="A Standard container and a Vault, with belts" src="https://raw.githubusercontent.com/josh-tf/hyperstorage/main/docs/media/containers.png" width="860">
+<img alt="A Silo in the game, beside a Vault, a Splitter Vault and the game's own containers" src="https://raw.githubusercontent.com/josh-tf/hyperstorage/main/docs/media/containers.jpg" width="860">
 
 ## Rules
 
