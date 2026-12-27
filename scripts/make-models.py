@@ -841,7 +841,7 @@ def main():
             clear()
             icon(name, {size: "assets/icons/T_Hyperstorage%s_%d.png" % (name, size) for size in (512, 256)})  # the build menu's card and list
     elif args[0] == "renders":
-        for name in args[1:] or ("Vault", "Silo", "Standard"):
+        for name in args[1:] or SIZES:
             clear()
             icon(name, {1100: "docs/media/render-%s.png" % name.lower()})
     elif args[0] == "look":  # look <folder>: quick pictures of the port side

@@ -10,18 +10,18 @@ blender -b --factory-startup --python scripts/make-models.py -- export
 blender -b --factory-startup --python scripts/make-models.py -- icons            # or only some: icons Silo Vault
 ```
 
-The pictures in `docs/media` are rendered from a lit scene:
+The picture with belts is rendered from a lit scene:
 
 ```bash
-blender -b --factory-startup --python scripts/make-models.py -- family family.blend
-blender -b family.blend --python scripts/render-preview.py -- <folder> 1920 64 family
+blender -b --factory-startup --python scripts/make-models.py -- scene scene.blend
+blender -b scene.blend --python scripts/render-preview.py -- <folder> 1920 64 hero
 scripts/denoise.sh <in.png> <out.png>
 magick <out.png> -flop <final.png>
 ```
 
-`scene` in place of `family` gives the Standard and the Vault with belts (shots `hero`, `port`, `side`, `back`, `vaultface`, `roof`). `denoise.sh` needs Open Image Denoise in the toolchain folder. The flip is because the game shows a model as the mirror image of what Blender does, lettering included. The names on `lineup.png` were added afterwards.
+That is the Standard and the Vault (other shots: `port`, `side`, `back`, `vaultface`, `roof`). `family` in place of both `scene` and `hero` gives all eight sizes. `denoise.sh` needs Open Image Denoise in the toolchain folder. The flip is because the game shows a model as the mirror image of what Blender does, lettering included.
 
-The banner, the logo and the mod's own icon, which is drawn from `assets/icon128.svg`:
+The banner, the two lineups, the logo and the mod's own icon, which is drawn from `assets/icon128.svg`:
 
 ```bash
 blender -b --factory-startup --python scripts/make-models.py -- renders    # then trim: magick mogrify -trim +repage docs/media/render-*.png
