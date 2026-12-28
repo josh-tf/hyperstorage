@@ -835,7 +835,7 @@ ICON_LIGHTS = ((14, .6, (.93, .96, 1), (.1, 1, 1.1)), (1.6, .8, (.85, .9, 1), (.
 def icon(name, files):
     """Transparent, in the game's own textures (vanilla/), at each size in files."""
     import preview_scene
-    parts = model(name)
+    parts = stacked(name[2:]) if name.startswith("On") else model(name)
     for used in {o.data.materials[0].name for o in parts}:
         preview_scene.material(used)
     # Unreal's axes are the mirror image of Blender's. That puts the outputs in front; the Splitter and Collector show their single port.
@@ -881,6 +881,14 @@ def icon(name, files):
         scene.render.resolution_x = scene.render.resolution_y = size
         scene.render.filepath = str(ROOT / file)
         bpy.ops.render.render(write_still=True)
+
+
+def stacked(name):
+    """A container on a Silo, for a picture: the Silo wears its support frame (silo_ring)."""
+    upper = turned(model(name), Matrix.Translation((0, 0, RING[2])))
+    before = meshes()
+    silo_ring()
+    return upper | (meshes() - before) | model("Silo")
 
 
 def main():

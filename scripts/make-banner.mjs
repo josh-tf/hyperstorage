@@ -7,7 +7,8 @@ const ink = '#07494F';
 const SPAN = {half: 10, standard: 15, tall: 15, double: 20, vault: 20, splitter: 20, collector: 20, silo: 20,
   TankSmall: 10, TankLarge: 20, TankSilo: 32, TankMulti: 24, TankOil: 32, TankFuel: 25.5, TankWater: 24, TankGas: 24};
 const toScale = (cards, scale, columns = 5) => lineup(ink, cards.map(([n, name, ...notes]) => [render(n), name, notes, {width: SPAN[n] * scale, cell: Math.max(110, SPAN[n] * scale + 8)}]), {columns, picture: 400});
-await draw({
+const only = process.argv[2]; // one picture by name, or all
+const pages = {
   'banner.png': banner({name: 'Hyperstorage', tagline: 'Additional storage options with advanced rules', floor: '#9ADBD5', ink,
     models: [[render('silo'), 72, 16, 74], [render('splitter'), 0, 10, 88], [render('vault'), 132, 8, 88], [render('half'), 74, -4, 46]]}),
   'logo.png': logo([[render('silo'), 58, 12, 62], [render('vault'), 0, 0, 82]]),
@@ -18,4 +19,8 @@ await draw({
   'lineup-tanks.png': toScale([['TankSmall', 'Small Tank', '400 m³', '1 in, 1 out'], ['TankLarge', 'Large Tank', '5,000 m³', '2 in, 2 out'], ['TankSilo', 'Fluid Silo', '50,000 m³', '2 in, 3 out'],
     ['TankMulti', 'Multi Tank', '4 x 1,250 m³', '4 in, 4 out'], ['TankOil', 'Oil Silo', '25,000 m³', '2 in, 3 out'], ['TankFuel', 'Fuel Silo', '12,000 m³', '2 in, 2 out'],
     ['TankWater', 'Water Tower', '10,000 m³', '1 in, 3 out'], ['TankGas', 'Gas Tank', '10,000 m³', '1 in, 3 out']], 6.7, 4),
-});
+  // The support frame a Silo shows under what is stacked on it. The widths make the lower Silos equal.
+  'stacking.png': lineup(ink, [['silo', 'On its own', 'No frame needed', 190], ['onvault', 'Under a Vault', 'Support frame appears', 207.5], ['onsilo', 'Under a Silo', 'Support frame appears', 200]]
+    .map(([n, name, note, width]) => [render(n), name, note, {width}]), {columns: 3, picture: 520}),
+};
+await draw(only ? {[only]: pages[only]} : pages);
