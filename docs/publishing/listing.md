@@ -15,6 +15,10 @@ Storage containers in eight sizes, from half a container to a Silo that holds a 
 2. Connect belts as usual. Without rules it works as the game's do.
 3. Use the container (the interact key) and press **Rules**.
 
+<img alt="Half, Standard, Tall, Double and Vault, to scale" src="https://raw.githubusercontent.com/josh-tf/hyperstorage/main/docs/media/lineup-standard.png" width="860">
+
+<img alt="Splitter Vault, Collector Vault and Silo, to scale" src="https://raw.githubusercontent.com/josh-tf/hyperstorage/main/docs/media/lineup-specialty.png" width="860">
+
 | Container | Size (m) | Belts in / out | Holds |
 | --- | --- | --- | --- |
 | Half | 5 x 5 x 4 | 1 / 1 | 24 stacks |
