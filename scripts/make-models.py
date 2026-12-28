@@ -40,7 +40,7 @@ FILL = .64  # the gauges, in pictures
 GAUGE = 103  # where every fill bar starts; GaugeBase in HyperstorageContainer.cpp
 SILO, TANK, SILO_GAUGE = 1586, 400, 460  # the Silo's top, its tank's radius, and where its bars start (SiloGaugeBase in HyperstorageContainer.cpp)
 SIDE = 477  # the side port is an end port whose y 0 is this far inside the shell's face, so its mouth stands 3 proud; SidePort in HyperstorageContainer.cpp
-LIGHTS = {"Any": (255, 255, 255), "Chosen": (40, 215, 255), "Leftovers": (255, 170, 30), "Off": (18, 20, 22)}  # what ports and gauges glow
+LIGHTS = {"Any": (255, 255, 255), "Chosen": (40, 215, 255), "Leftovers": (255, 170, 30), "Off": (18, 20, 22), "Fluid": (22, 22, 22)}  # what ports and gauges glow
 
 
 def meshes():
@@ -680,6 +680,79 @@ def rails(shell, ribs):
         rod((x - s * 16, ribs[0], shell.top - 1), (x - s * 16, ribs[-1], shell.top - 1), 2.5, "rubber", 8)
 
 
+RING = (474, 434, 1600)  # half its width and depth, and the height that something stacked stands at
+ARMS = [(sx * x, sy * y) for sx in (-1, 1) for sy in (-1, 1) for x, y in ((430, 205), (205, 392))]  # where they meet the ring
+
+
+def arm_angle(x, y):
+    """Round the tank: 21 degrees each side of the gauges, which are on the diagonals."""
+    a = 45 + (21 if abs(x) < abs(y) else -21)
+    return math.degrees(math.atan2(math.copysign(math.sin(math.radians(a)), y), math.copysign(math.cos(math.radians(a)), x)))
+
+
+def silo_ring():
+    """What a Silo wears under something stacked on it: a square ring as wide as its base, on eight arms from the tank's wall."""
+    w, d, top = RING
+    low = top - 80
+
+    def outline(w, d, cut):
+        return [(-w + cut, -d), (w - cut, -d), (w, -d + cut), (w, d - cut), (w - cut, d), (-w + cut, d), (-w, d - cut), (-w, -d + cut)]
+
+    def beam(a, b, wide, deep, cell="secondary", bevel=3):
+        a, b = Vector(a), Vector(b)
+        turned([box((0, 0, (b - a).length / 2), (deep, wide, (b - a).length), cell, bevel)], Matrix.Translation(a) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4())
+
+    def round_tank(r, a, z):
+        return Vector((r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z))
+
+    prism(outline(w - 8, d - 8, 100), low + 8, top - 10, "secondary", 2, 3, outline(w - 104, d - 104, 60))
+    for z0, z1 in ((low, low + 14), (top - 22, top - 8)):
+        prism(outline(w, d, 104), z0, z1, "steel", 2, 2.5, outline(w - 30, d - 30, 92))
+    z, high = (low + top - 8) / 2, top - low - 44
+    for s in (-1, 1):
+        for c in (-1, 1):
+            box((s * (w - 6), c * 192, z), (10, 210, high), "primary", 2.5)
+            box((c * 212, s * (d - 6), z), (210, 10, high), "primary", 2.5)
+            for off in (-92, 92):
+                bolt((s * (w - 1), c * 192 + off, z), (s, 0, 0), 4)
+                bolt((c * 212 + off, s * (d - 1), z), (0, s, 0), 4)
+        stick("decal", "hazard", (s * (w - 7), 0, z), (s, 0, 0), (150, high - 4))
+        stick("decal", "hazard", (0, s * (d - 7), z), (0, s, 0), (190, high - 4))
+        # Spokes to the hatch, for something narrower.
+        beam((s * (w - 90), 0, top - 40), (s * 140, 0, top - 40), 70, 44)
+        beam((0, s * (d - 90), top - 40), (0, s * 140, top - 40), 70, 44)
+        box((0, s * 200, top - 9), (96, 150, 10), "steel", 2)
+    ring(0, 0, 140, 172, top - 64, top - 12, "steel", 48, 3)
+    for x in (-400, 400):  # pads under the feet of what stands on it
+        for y in (-380, -147, 147, 380):
+            box((x, y, top - 5), (96, 84, 10), "rubber", 2)
+    for x, y in ARMS:
+        a, head = arm_angle(x, y), Vector((x, y, low + 4))
+        foot = round_tank(404, a, 1120)
+        beam(foot, head, 44, 40, "secondary", 4)
+        beam(foot.lerp(head, .3), foot.lerp(head, .72), 50, 46, "primary", 3)
+        beam(round_tank(385, a, 1500), head - Vector((0, 0, 4)), 40, 30, "steel", 3)
+        turned([box((8, 0, 1120), (34, 74, 110), "steel", 4)], Matrix.Rotation(math.radians(a), 4, "Z") @ Matrix.Translation((400, 0, 0)))
+        for z in (1080, 1160):
+            for t in (-3.7, 3.7):
+                bolt(round_tank(425, a + t, z), round_tank(1, a, 0), 5)
+
+
+def silo_ring_boxes():
+    w, d, top = RING
+    z, high = top - 45, 76
+    out = [((s * (w - 52), 0, z), (104, 2 * d - 200, high), 0, 0) for s in (-1, 1)] + [((0, s * (d - 52), z), (2 * w - 200, 104, high), 0, 0) for s in (-1, 1)]
+    out += [((sx * (w - 77), sy * (d - 77), z), (110, 110, high), 0, 45) for sx in (-1, 1) for sy in (-1, 1)]
+    out += [((0, 0, top - 40), (2 * w - 180, 70, 70), 0, 0), ((0, 0, top - 40), (96, 2 * d - 180, 70), 0, 0)]
+    for x, y in ARMS:
+        a = math.radians(arm_angle(x, y))
+        foot, head = Vector((404 * math.cos(a), 404 * math.sin(a), 1120)), Vector((x, y, top - 76))
+        way = head - foot
+        flat = math.hypot(way.x, way.y)
+        out.append(((*((foot + head) / 2),), (46, 50, way.length), math.degrees(math.atan2(flat, way.z)), math.degrees(math.atan2(way.y, way.x))))
+    return [(tuple(round(v, 1) for v in c), tuple(round(v, 1) for v in s), round(t, 2), round(y, 2)) for c, s, t, y in out]
+
+
 def model(name):
     """Builds one size at the origin and returns its objects."""
     width, top, depth, bays, ins, outs = SIZES[name]
@@ -817,7 +890,8 @@ def main():
         global FILL
         FILL = 1
         (ROOT / "assets").mkdir(exist_ok=True)
-        table = {}
+        old = json.loads((ROOT / "assets/models.json").read_text())["models"] if (ROOT / "assets/models.json").exists() else {}
+        table = {name: row for name, row in old.items() if name.startswith(("Tank", "PortPipe"))}  # tanks.py's
         for name, (width, top, depth, _, *ports) in SIZES.items():
             clear()
             parts = model(name)
@@ -826,6 +900,9 @@ def main():
             assert high[0] <= width / 2 + 5 and high[1] <= depth + 60 and low[1] >= -depth - 60 and low[2] >= 0, "outside its footprint"
             bars = turned([o for o in parts if o.get("gauge")], Matrix.Translation((0, 0, -(SILO_GAUGE if name == "Silo" else GAUGE))))
             write(name + "Gauge", bars, table, boxes=[])
+        clear()
+        silo_ring()
+        write("SiloRing", list(meshes()), table, boxes=silo_ring_boxes())
         for name, out in (("PortIn", False), ("PortOut", True)):
             clear()
             port(0, 0, out)
@@ -864,4 +941,5 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(args[1]).resolve()))
 
 
-main()
+if __name__ == "__main__":
+    main()

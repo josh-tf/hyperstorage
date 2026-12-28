@@ -130,12 +130,41 @@ silo tank. A size is a row in a table: width, bays, height, ports. A ninth size 
 - Ports at the vanilla spots: 1 m and 5 m up, 4 m from the middle; on 10 m wide sizes 2.5 m either side of the middle.
 - Flat top and a stacking height that matches vanilla's 4 m and 8 m, so they stack with vanilla containers.
 - Nothing wider than the footprint: two side by side must not overlap.
-- Collision follows what shows (`boxes` in make-models.py): monitors are placed on it, and sink in or tilt where it is off.
+- Collision follows what shows (`boxes` in make-models.py, `solid` in tanks.py: also collars, ladders, wall pipes and gauges): monitors are placed on it, and sink in or tilt where it is off.
 
 ### Where sizes differ
 - One port on a wide end (Splitter, Collector) is in the middle, under a raised sign: one line to four arrows, or four into one.
 - The Half's side port takes its whole +X side, so its gauge is on the other side only.
 - The Silo is the Double's base with a tank on it; its gauges are on the tank, on the four diagonals.
+- Stacked, a Silo shows a square ring on eight arms (`SiloRing`), so that the wide base above stands on something as wide. Alone it has none.
+- Fluid tanks: the Small, Large, Silo and Multi have ribs outside the wall (`RIBS` in `tanks.py`, also their collision). The factory sheet's
+  yellow (`amber`) is a lamp in the game, so `matte()` moves their handrails to the yellow of the sheet of signs.
+
+## Fluid tanks
+Rules for each pipe port, which no buffer in the game has. Pipes meet at the vanilla height, 1.75 m up, at the edge of the footprint.
+
+| Name | W x L x H (m) | In / out | Holds (m³) | Takes | Lifts (m) |
+| --- | --- | --- | --- | --- | --- |
+| Small Tank | 5 x 5 x 6.5 | 1 / 1 | 400 | any | 10 |
+| Large Tank | 10 x 10 x 12.5 | 2 / 2 | 5,000 | any | 12 |
+| Fluid Silo | 16 x 16 x 24 | 2 / 3 | 50,000 | any | 20 |
+| Multi Tank | 12 x 12 x 12 | 4 / 4 | 4 x 1,250 | any, one in each | 12 |
+| Oil Silo | 16 x 16 x 10 | 2 / 3 | 25,000 | Crude Oil, Heavy Oil Residue | 10 |
+| Fuel Silo | 9.5 x 16 x 10 | 2 / 2 | 12,000 | the five fuels | 10 |
+| Water Tower | 12 x 12 x 24 | 1 / 3 | 10,000 | Water | 40 |
+| Gas Tank | 12 x 12 x 14 | 1 / 3 | 10,000 | Nitrogen Gas | 10 |
+
+- **Inputs:** always, up to a level, or off. **Outputs:** always, above a level, in batches (from one level down to another), or off.
+- **Each tank** can be kept to the fluid that is in it, so it refuses others when it is empty too. *Empty* asks whether to throw away what is in the tank only, or in its
+  pipes too (the game's own network flush, so other buffers on those pipes as well). Without that the rest in the pipe runs back in and keeps the old fluid.
+- **Presets:** Normal, Overflow (last output from 95%), Reserve (half is kept for output 1), Byproduct first (last input tops up to 30%), Batches (80% to 20%).
+- **Lights:** white always, amber above a level, cyan up to a level or batches, dark off. Gauges and bands take the fluid's own colour in the game, lifted where it is
+  nearly black (crude oil), with the light material's strength at 1: at the game's 3 every fluid washes out.
+- **In code:** `AHyperstorageTank : AFGBuildableFactory`. The game gives a building one fluid box for all its pipes, so each port
+  (`UHyperstoragePipePort`) is a fluid integrant of its own on its own network, and the tank moves fluid between them. A port passes as much as the
+  pipe on it, so faster pipe tiers work. How that was tested, and its limits: [../research/fluids.md](../research/fluids.md).
+- `GetTankReading` is for other mods, found by name: Hypermonitors reads tanks with it.
+- A blueprint of a tank brings its rules and no fluid.
 
 ## Unlocks and cost
 Research tree in the MAM, open once the vanilla Industrial Storage Container is. Vanilla costs for scale: 10 Iron Plate +
@@ -143,8 +172,9 @@ Research tree in the MAM, open once the vanilla Industrial Storage Container is.
 useful on vanilla belts too.
 
 ## State
-Working in the game (2026-12-27): all eight sizes, the rules and their window, presets, copy and paste, icons. The self-test makes 369
-checks on a dedicated server.
+Containers: working in the game (2026-12-27). Fluid tanks: every port, rule and a save and load pass on a dedicated server (2026-12-27); not yet
+seen in the game. The self-test makes 652
+checks, both runs together.
 
 To do:
 - A client on a server: not tried yet.

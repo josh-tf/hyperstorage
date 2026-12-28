@@ -67,6 +67,10 @@ def light(name, colour):
             raise RuntimeError("The light %s did not take its %s" % (name, parameter))
     glow = unreal.LinearColor(*[(channel / 255) ** 2.2 for channel in colour], 1.0)  # at or below 1: brighter washes out
     L.set_material_instance_vector_parameter_value(material, "Emissive Color", glow)
+    if name == "Fluid":  # 3 in the game's material, which washes a fluid's colour out to pink or white
+        L.set_material_instance_scalar_parameter_value(material, "Emissive Strenght", 1.0)
+        if L.get_material_instance_scalar_parameter_value(material, "Emissive Strenght") != 1:
+            raise RuntimeError("The fluid's light did not take its strength")
     kept = L.get_material_instance_vector_parameter_value(material, "Emissive Color")
     if max(abs(kept.r - glow.r), abs(kept.g - glow.g), abs(kept.b - glow.b)) > .01:
         raise RuntimeError("The light %s did not take its colour" % name)
@@ -102,8 +106,8 @@ def model(name, bounds, boxes):
     """bounds and boxes are what make-models.py built, in the building's axes (docs/design.md)."""
     mesh = import_file("SM_Hyperstorage%s.obj" % name, "Models", options)
     found = [str(slot.material_slot_name) for slot in mesh.static_materials]
-    want = {"light": lights["Chosen" if name.endswith("Gauge") else "Any"]} if name.startswith("Port") or name.endswith("Gauge") else slots
-    if sorted(found) != sorted(want):
+    want = {"light": lights["Chosen" if name.endswith("Gauge") else "Any"]} if name.startswith("Port") or name.endswith(("Gauge", "Band")) else slots
+    if not found or not set(found) <= set(want):
         raise RuntimeError("%s has the material slots %s" % (name, found))
     for index, slot in enumerate(found):
         mesh.set_material(index, want[slot])
@@ -145,8 +149,9 @@ def ui_icon(name):
     save(icon)
 
 
-for name in (n for n in built["models"] if not n.endswith("Gauge") and not n.startswith("Port")):
+for name in (n for n in built["models"] if not n.endswith(("Gauge", "Band", "Ring")) and not n.startswith("Port")):
     for size in (256, 512):
         ui_icon("Hyperstorage%s_%d" % (name, size))
 
+ui_icon("HyperCategory_128")  # the shared Hyper build menu tab: keep the mods' copies alike
 unreal.log("Hyperstorage: models and icons created")

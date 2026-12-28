@@ -1,8 +1,9 @@
 // In-game checks, compiled only into scripts/self-test.sh builds (HYPERSTORAGE_SELFTEST=1). On a fresh dedicated server, 10 s after the
 // world starts: ports against the game's own containers, stacking with the real hologram, gauges, items through every port on
-// Mk.6 belts, and rules. Ends with "SELFTEST done: N passed, M failed". Save then and load it: the next run checks what the save kept and ends
+// Mk.6 belts, rules, and the tanks with fluid through every port on Mk.2 pipes. Ends with "SELFTEST done: N passed, M failed". Save then and load it: the next run checks what the save kept and ends
 // the same way. The game must not pause (FG.DSAutoPause False). Never ship it.
 #include "Buildables/FGBuildableConveyorBelt.h"
+#include "Buildables/FGBuildablePipeline.h"
 #include "Components/StaticMeshComponent.h"
 #include "EngineUtils.h"
 #include "FGBuildableSubsystem.h"
@@ -57,9 +58,9 @@ struct FHyperstorageSelfTest
     }
     void Finish() { UE_LOG(LogHyperstorage, Display, TEXT("SELFTEST done: %d passed, %d failed"), Passes, Failures); }
 
-    template <typename T> T *Build(UClass *Class, const FVector &At, TFunctionRef<void(T *)> Before = [](T *) {})
+    template <typename T> T *Build(UClass *Class, const FVector &At, TFunctionRef<void(T *)> Before = [](T *) {}) { return BuildAt<T>(Class, FTransform(At), Before); }
+    template <typename T> T *BuildAt(UClass *Class, const FTransform &Where, TFunctionRef<void(T *)> Before = [](T *) {})
     {
-        const FTransform Where(At);
         auto *Out = Class ? Cast<T>(AFGBuildableSubsystem::Get(World)->BeginSpawnBuildable(Class, Where)) : nullptr;
         if (!Out)
         {
@@ -230,6 +231,59 @@ struct FHyperstorageSelfTest
         Check(By != nullptr, TEXT("a player to build with"));
         if (By)
             By->Destroy();
+    }
+    /** A Silo wears its ring under a container, ours or the game's, and only then. */
+    void Rings()
+    {
+        const FVector At = Base + FVector(0, 20000, 30000), Up(0, 0, 1600);
+        const auto Silo = [this](const FVector &Where) { return Build<AFGBuildableStorage>(AHyperstorageSilo::StaticClass(), Where); };
+        const auto Ring = [](const AActor *Of) -> UStaticMeshComponent * {
+            TInlineComponentArray<UStaticMeshComponent *> All(Of);
+            for (UStaticMeshComponent *Each : All)
+                if (Each->GetStaticMesh() && Each->GetStaticMesh()->GetName() == TEXT("SM_HyperstorageSiloRing"))
+                    return Each;
+            return nullptr;
+        };
+        AFGBuildableStorage *Low = Silo(At), *High = Silo(At + Up), *Under = Silo(At + FVector(3000, 0, 0)), *Game = Build<AFGBuildableStorage>(Mk2, At + FVector(3000, 0, 0) + Up);
+        if (!Low || !High || !Under || !Game)
+            return;
+        Later(2, [=, this] {
+            FHitResult Hit;
+            const bool bHit = Low->ActorLineTraceSingle(Hit, At + FVector(1000, 200, 1560), At + FVector(0, 200, 1560), ECC_Visibility, FCollisionQueryParams());
+            Check(Ring(Low) && Ring(Low)->GetMaterial(0) && bHit && FMath::Abs(Hit.ImpactPoint.X - At.X - 474) < 3, TEXT("a Silo under another wears its ring, and it is solid"));
+            Check(!Ring(High), TEXT("a Silo with nothing on it has no ring"));
+            Check(Ring(Under) != nullptr, TEXT("a Silo under the game's container wears its ring"));
+            High->Destroy(), Game->Destroy();
+            Later(2, [=, this] {
+                Check(!Ring(Low) && !Ring(Under), TEXT("the ring goes with what stood on it"));
+                Low->Destroy(), Under->Destroy();
+            });
+        });
+    }
+    /** The Hyper tab setting: every container and tank moves there, and back beside the game's. */
+    void Tab()
+    {
+        Check(HyperstorageSetup::TabSetting(World->GetGameInstance()) != nullptr, TEXT("the Hyper tab is in the mod's settings"));
+        const auto SectionsOf = [](TSubclassOf<UFGItemDescriptor> Of) {
+            TArray<TSubclassOf<UFGCategory>> Out;
+            UFGItemDescriptor::GetSubCategories(Of, Out);
+            return Out;
+        };
+        const TArray<TSubclassOf<UFGRecipe>> Recipes = GetDefault<UHyperstorageUnlock>()->GetRecipesToUnlock();
+        for (const bool bInTab : {true, false})
+        {
+            HyperstorageSetup::PlaceAll(bInTab);
+            int32 Right = 0;
+            for (const TSubclassOf<UFGRecipe> &Recipe : Recipes)
+            {
+                const TSubclassOf<UFGItemDescriptor> Ours = UFGRecipe::GetProducts(Recipe)[0].ItemClass;
+                const TSubclassOf<UFGItemDescriptor> Game = const_cast<UClass *>(CastChecked<UHyperstorageDescriptor>(Ours.GetDefaultObject())->GetBeside());
+                const TArray<TSubclassOf<UFGCategory>> Sections = SectionsOf(Ours);
+                Right += bInTab ? UFGItemDescriptor::GetCategory(Ours) == HyperstorageSetup::HyperTab() && Sections.Num() == 1 && Sections[0] == UHyperstorageSubCategory::StaticClass()
+                                : Game && UFGItemDescriptor::GetCategory(Ours) == UFGItemDescriptor::GetCategory(Game) && Sections == SectionsOf(Game);
+            }
+            Check(Recipes.Num() == 16 && Right == Recipes.Num(), FString::Printf(TEXT("%d of %d are %s"), Right, Recipes.Num(), bInTab ? TEXT("in the Hyper tab") : TEXT("beside the game's own")));
+        }
     }
     void Menu()
     {
@@ -581,6 +635,382 @@ struct FHyperstorageSelfTest
         }
     }
 
+    // --- Tanks --------------------------------------------------------------------------------------------------------
+    using EFlow = EHyperstorageFlow;
+    using FPorts = TArray<UHyperstoragePipePort *>;
+    UClass *Water = Load<UFGItemDescriptor>(TEXT("Resource/RawResources/Water/Desc_Water")), *Oil = Load<UFGItemDescriptor>(TEXT("Resource/RawResources/CrudeOil/Desc_LiquidOil"));
+    UClass *Gas = Load<UFGItemDescriptor>(TEXT("Resource/RawResources/NitrogenGas/Desc_NitrogenGas")), *Fuel = Load<UFGItemDescriptor>(TEXT("Resource/Parts/Fuel/Desc_LiquidFuel"));
+    UClass *Slow = Load<AFGBuildable>(TEXT("Buildable/Factory/Pipeline/Build_Pipeline")), *Fast = Load<AFGBuildable>(TEXT("Buildable/Factory/PipelineMk2/Build_PipelineMK2"));
+    struct FTankKind
+    {
+        UClass *Class, *Recipe;
+        double Width, Length, Height, Holds;
+        int32 In, Out, Rooms;
+        UClass *Fluid;
+        double Lift; // m, at least, at full speed
+    };
+#define HYPERSTORAGE_TANK(Name) AHyperstorageTank##Name::StaticClass(), UHyperstorageTank##Name##Recipe::StaticClass()
+    const TArray<FTankKind> Tanks = {{HYPERSTORAGE_TANK(Small), 500, 500, 660, 400, 1, 1, 1, Water, 5},      {HYPERSTORAGE_TANK(Large), 1000, 1000, 1264, 5000, 2, 2, 1, Fuel, 5},
+                                     {HYPERSTORAGE_TANK(Silo), 1600, 1600, 2444, 50000, 2, 3, 1, Gas, 0},    {HYPERSTORAGE_TANK(Multi), 1200, 1200, 1224, 1250, 4, 4, 4, Water, 0},
+                                     {HYPERSTORAGE_TANK(Oil), 1600, 1600, 1022, 25000, 2, 3, 1, Oil, 5},     {HYPERSTORAGE_TANK(Fuel), 950, 1600, 1038, 12000, 2, 2, 1, Fuel, 0},
+                                     {HYPERSTORAGE_TANK(Water), 1200, 1200, 2444, 10000, 1, 3, 1, Water, 30}, {HYPERSTORAGE_TANK(Gas), 1200, 1200, 1402, 10000, 1, 3, 1, Gas, 0}};
+#undef HYPERSTORAGE_TANK
+
+    /** One port's pipe, and a Large Tank at its far end: full for an input, empty for an output. */
+    struct FLine
+    {
+        UClass *Pipe = nullptr; // null for no line
+        double Want = 0;        // m³ a minute
+        double Up = 0;          // m, the far end above the port
+        UClass *Fluid = nullptr; // or the tank's
+    };
+    struct FTankCase
+    {
+        FString Name;
+        UClass *Class = nullptr;
+        TArray<UClass *> Fluids; // each room's
+        double Share = 0;        // full, at the start
+        FHyperstorageTankRules Rules;
+        TArray<FLine> In, Out;
+        double Low = 0, High = 1; // where it stays
+        EHyperstorageTankTrouble Trouble = EHyperstorageTankTrouble::None;
+    };
+    TArray<FTankCase> TankCases;
+    TArray<AHyperstorageTank *> TankOf;
+    const FVector TankBase = Base + FVector(0, 100000, 0);
+    void NameTankCases()
+    {
+        const FHyperstorageFlow Always, Off = {EFlow::Off};
+        const FLine None, Full = {Fast, 600}, Half = {Slow, 300}, FullOfNothing = {Fast, 0}, WrongOil = {Fast, 0, 0, Oil}, WrongWater = {Fast, 0, 0, Water};
+        for (const FTankKind &Kind : Tanks)
+        {
+            FTankCase &New = TankCases.AddDefaulted_GetRef();
+            New.Name = Kind.Class->GetName() + TEXT(", every port");
+            New.Class = Kind.Class, New.Share = .5;
+            New.Fluids = Kind.Rooms == 4 ? TArray<UClass *>{Water, Oil, Gas, Fuel} : TArray<UClass *>{Kind.Fluid};
+            New.In.Init(Full, Kind.In), New.Out.Init({Fast, 600, Kind.Lift}, Kind.Out);
+        }
+        UClass *Large = AHyperstorageTankLarge::StaticClass(), *Small = AHyperstorageTankSmall::StaticClass();
+        TankCases.Add({TEXT("a Mk.1 pipe"), Small, {Water}, .5, {}, {Half}, {Half}});
+        TankCases.Add({TEXT("overflow above 95%"), Large, {Water}, .949, {{}, {Always, {EFlow::Above, 95}}}, {Full, None}, {Half, {Fast, 300}}, .94, .96});
+        TankCases.Add({TEXT("reserve of 50%"), Large, {Water}, .505, {{}, {Always, {EFlow::Above, 50}}}, {None, None}, {Half, FullOfNothing}, .2, .5});
+        TankCases.Add({TEXT("byproduct first, fresh up to 30%"), Large, {Water}, .3, {{Always, {EFlow::Below, 30}}, {}}, {Half, {Fast, 300}}, {Full, None}, .28, .31});
+        TankCases.Add({TEXT("byproduct is enough"), Large, {Water}, .4, {{Always, {EFlow::Below, 30}}, {}}, {Half, FullOfNothing}, {Half, None}, .35, .45});
+        TankCases.Add({TEXT("a batch that ends"), Small, {Water}, .61, {{}, {{EFlow::Batch, 60, 50}}}, {None}, {FullOfNothing}, .499, .501});
+        TankCases.Add({TEXT("a batch that has yet to start"), Small, {Water}, .59, {{}, {{EFlow::Batch, 60, 50}}}, {None}, {FullOfNothing}, .589, .591});
+        TankCases.Add({TEXT("ports off"), Small, {Water}, .5, {{Off}, {Off}}, {FullOfNothing}, {FullOfNothing}, .499, .501});
+        TankCases.Add({TEXT("another fluid on top"), Small, {Water}, .5, {}, {WrongOil}, {None}, .499, .501, EHyperstorageTankTrouble::FluidIn});
+        TankCases.Add({TEXT("empty, but kept to water"), Small, {nullptr}, 0, {{}, {}, {Water}}, {WrongOil}, {None}, 0, 0, EHyperstorageTankTrouble::FluidIn});
+        TankCases.Add({TEXT("water into the Oil Silo"), AHyperstorageTankOil::StaticClass(), {nullptr}, 0, {}, {WrongWater, None}, {None, None, None}, 0, 0, EHyperstorageTankTrouble::FluidIn});
+        TankCases.Add({TEXT("full, nothing leaves"), Small, {Water}, .99, {}, {FullOfNothing}, {None}, .999, 1});
+    }
+    FVector TankPlace(int32 Index) const { return TankBase + FVector(Index % 10 * 9000, Index / 10 * 12000, 0); }
+    void Pipe(UHyperstoragePipePort *Port, const FLine &Line, UClass *Fluid)
+    {
+        if (!Line.Pipe || !Port)
+            return;
+        const FVector From = Port->GetComponentLocation(), Way = Port->GetForwardVector(), To = From + Way * 2000 + FVector(0, 0, Line.Up * 100);
+        // The Large Tank's first input is on its side at 270 degrees and its first output on the one at 90, both 495 cm out.
+        const FTransform Far(FRotator(0, Port->GetComponentRotation().Yaw + 180 - (Port->bIn ? 90 : 270), 0), To + Way * 495 - FVector(0, 0, 175));
+        auto *End = BuildAt<AHyperstorageTank>(AHyperstorageTankLarge::StaticClass(), Far);
+        if (!End)
+            return;
+        if (Port->bIn)
+            End->SetStored(0, Fluid, End->GetCapacity());
+        UHyperstoragePipePort *Other = Port->bIn ? End->GetOuts()[0] : End->GetIns()[0];
+        if (!Other->GetComponentLocation().Equals(To, 1))
+            Check(false, TEXT("tanks, the far tank's port is not at the pipe's end"));
+        // Climbs in pieces of 10 m, as a player's would.
+        const int32 Pieces = FMath::Max(2, FMath::CeilToInt32(Line.Up / 10));
+        UFGPipeConnectionComponent *Before = Port;
+        for (int32 Piece = 0; Piece < Pieces; ++Piece)
+        {
+            const FVector Start = FMath::Lerp(From, To, double(Piece) / Pieces), Along = FMath::Lerp(From, To, double(Piece + 1) / Pieces) - Start;
+            auto *New = Build<AFGBuildablePipeline>(Line.Pipe, Start, [&](AFGBuildablePipeline *Each) {
+                *Each->GetMutableSplinePointData() = {FSplinePointData(FVector::ZeroVector, Along), FSplinePointData(Along, Along)};
+                Each->GetConnection0()->SetConnection(Before);
+                if (Piece == Pieces - 1)
+                    Each->GetConnection1()->SetConnection(Other);
+            });
+            Before = New ? New->GetPipeConnection1() : nullptr;
+        }
+    }
+    void SetTankCases()
+    {
+        for (int32 Index = 0; Index < TankCases.Num(); ++Index)
+        {
+            const FTankCase &Case = TankCases[Index];
+            auto *Tank = Build<AHyperstorageTank>(Case.Class, TankPlace(Index));
+            TankOf.Add(Tank);
+            if (!Tank)
+                continue;
+            Tank->SetRules(Case.Rules);
+            for (int32 Room = 0; Room < Case.Fluids.Num(); ++Room)
+                Tank->SetStored(Room, Case.Fluids[Room], Case.Share * Tank->GetCapacity());
+            for (int32 Port = 0; Port < Case.In.Num(); ++Port)
+                Pipe(Tank->GetIns()[Port], Case.In[Port], Case.In[Port].Fluid ? Case.In[Port].Fluid : Case.Fluids[Tank->GetIns()[Port]->Room]);
+            for (int32 Port = 0; Port < Case.Out.Num(); ++Port)
+                Pipe(Tank->GetOuts()[Port], Case.Out[Port], nullptr);
+        }
+    }
+    /** The port at the other end of a port's pipes. */
+    static UHyperstoragePipePort *FarEnd(UFGPipeConnectionComponentBase *At)
+    {
+        for (int32 Most = 0; At && Most < 20; ++Most)
+        {
+            UFGPipeConnectionComponentBase *Next = At->GetConnection();
+            auto *Its = Next ? Cast<AFGBuildablePipeline>(Next->GetOwner()) : nullptr;
+            if (!Its)
+                return Cast<UHyperstoragePipePort>(Next);
+            At = Next == Its->GetPipeConnection0() ? Its->GetPipeConnection1() : Its->GetPipeConnection0();
+        }
+        return nullptr;
+    }
+    /** What went through each port and the one at its far end in 40 seconds, once the pipes are full. */
+    void ReadTankCases(const TCHAR *When, TFunction<void()> Then)
+    {
+        const double Start = World->GetTimeSeconds();
+        for (TActorIterator<AHyperstorageTank> It(World); It; ++It)
+            for (const FPorts *Side : {&It->GetIns(), &It->GetOuts()})
+                for (UHyperstoragePipePort *Port : *Side)
+                    Port->Moved = 0;
+        Later(40, [this, Start, When, Then = MoveTemp(Then)] {
+            const double Minutes = (World->GetTimeSeconds() - Start) / 60;
+            for (int32 Index = 0; Index < TankCases.Num(); ++Index)
+            {
+                const FTankCase &Case = TankCases[Index];
+                AHyperstorageTank *Tank = TankOf[Index];
+                if (!Tank)
+                {
+                    Check(false, FString::Printf(TEXT("%s, %s: no tank"), When, *Case.Name));
+                    continue;
+                }
+                const auto Side = [&](const TArray<FLine> &Lines, const FPorts &Ports) {
+                    for (int32 Port = 0; Port < Lines.Num(); ++Port)
+                    {
+                        if (!Lines[Port].Pipe)
+                            continue;
+                        const UHyperstoragePipePort *Near = Ports[Port], *Far = FarEnd(Ports[Port]);
+                        const double Rate = Near->Moved / Minutes, Beyond = Far ? Far->Moved / Minutes : -1, Want = Lines[Port].Want, Slack = FMath::Max(3., Want * .03);
+                        Check(FMath::Abs(Rate - Want) <= Slack && FMath::Abs(Beyond - Want) <= Slack, FString::Printf(TEXT("%s, %s: %s %.0f a minute, %.0f at the far end, of %.0f"), When, *Case.Name, *Near->GetName(), Rate, Beyond, Want));
+                    }
+                };
+                Side(Case.In, Tank->GetIns());
+                Side(Case.Out, Tank->GetOuts());
+                const double Share = Tank->GetStored(0) / Tank->GetCapacity();
+                Check(Share >= Case.Low - 1e-6 && Share <= Case.High + 1e-6 && Tank->GetTrouble() == Case.Trouble && (!Case.Fluids[0] || Tank->GetFluid(0) == Case.Fluids[0]) && FMath::Abs(Tank->GetLevel(0) / 200. - Share) < .02,
+                      FString::Printf(TEXT("%s, %s: %.1f%% full of %s, trouble %d"), When, *Case.Name, Share * 100, *GetNameSafe(Tank->GetFluid(0)), int32(Tank->GetTrouble())));
+            }
+            Then();
+        });
+    }
+
+    /** Places, models and collision, and the menu. */
+    void TankPlaces()
+    {
+        const FVector At = TankBase + FVector(0, -15000, 0);
+        for (int32 Lane = 0; Lane < Tanks.Num(); ++Lane)
+        {
+            const FTankKind &Kind = Tanks[Lane];
+            const FString Name = Kind.Class->GetName();
+            const TArray<FItemAmount> Product = UFGRecipe::GetProducts(Kind.Recipe);
+            UClass *Entry = Product.Num() ? *Product[0].ItemClass : nullptr;
+            Check(Entry && AFGRecipeManager::Get(World)->IsRecipeAvailable(Kind.Recipe) && UFGItemDescriptor::GetCategory(Entry) && Kind.Recipe->GetDefaultObject<UFGRecipe>()->GetIngredients().Num() == 3 && UFGItemDescriptor::GetSmallIcon(Entry) &&
+                      UFGBuildingDescriptor::GetBuildableClass(Entry) == Kind.Class,
+                  Name + TEXT(" is unlocked and has its place, icon and cost"));
+            auto *Tank = Build<AHyperstorageTank>(Kind.Class, At + FVector(5000 * Lane, 0, 0));
+            if (!Tank)
+                continue;
+            Check(Tank->GetIns().Num() == Kind.In && Tank->GetOuts().Num() == Kind.Out && Tank->GetRooms() == Kind.Rooms && Tank->GetCapacity() == Kind.Holds && Tank->GetRules().Ins.Num() == Kind.In && Tank->GetRules().Outs.Num() == Kind.Out && Tank->GetRules().Only.Num() == Kind.Rooms &&
+                      Tank->Takes(0, Kind.Fluid) && Tank->Takes(0, Oil) == (Tank->GetKinds().IsEmpty() || Kind.Fluid == Oil),
+                  Name + TEXT(": its ports, rooms, size and fluids"));
+            const UStaticMeshComponent *Body = Part(Tank, TEXT("Body")), *Gauge = Part(Tank, TEXT("Gauge0"));
+            const FBox Box = Body ? Body->Bounds.GetBox().ShiftBy(-Tank->GetActorLocation()) : FBox(ForceInit);
+            Check(Body && Body->GetStaticMesh() && Gauge && Gauge->GetStaticMesh() && Box.Min.Z > -1 && FMath::Abs(Box.Max.Z - Kind.Height) < 5 && FMath::Abs(Box.GetSize().X - Kind.Width) < 60 && FMath::Abs(Box.GetSize().Y - Kind.Length) < 20, FString::Printf(TEXT("%s: body %s"), *Name, *Box.ToString()));
+            FPorts All = Tank->GetIns();
+            All.Append(Tank->GetOuts());
+            for (const UHyperstoragePipePort *Port : All)
+            {
+                const FVector Place = Port->GetComponentLocation() - Tank->GetActorLocation(), Way = Port->GetForwardVector();
+                const double Out = FVector::DotProduct(Place, Way), Edge = FMath::Abs(Way.X) > .5 ? Kind.Width / 2 : Kind.Length / 2;
+                const UStaticMeshComponent *Light = Part(Tank, *(Port->GetName() + TEXT("Light")));
+                const FVector Off = Light ? Light->Bounds.Origin - Port->GetComponentLocation() : FVector::ZeroVector;
+                FHitResult Hit;
+                // The housing's front, straight on: a pipe's end is there, and nothing in its way.
+                const bool bHit = Tank->ActorLineTraceSingle(Hit, Port->GetComponentLocation() + Way * 500, Port->GetComponentLocation() - Way * 200, ECC_Visibility, FCollisionQueryParams());
+                Check(FMath::Abs(Place.Z - 175) < .5 && FMath::Abs(Out - (Edge - 5)) < 1 && Light && Light->GetStaticMesh() && FVector::DotProduct(Off, Way) < -15 && Off.Size() < 60 && bHit && FVector::DotProduct(Hit.ImpactPoint - Port->GetComponentLocation(), Way) < 1 &&
+                          FVector::DotProduct(Hit.ImpactPoint - Port->GetComponentLocation(), Way) > -80,
+                      FString::Printf(TEXT("%s: %s at %s, its housing %.0f from the end"), *Name, *Port->GetName(), *Place.ToCompactString(), bHit ? FVector::DotProduct(Hit.ImpactPoint - Port->GetComponentLocation(), Way) : 999.));
+            }
+            // The gauges.
+            for (const double Share : {0., .0001, .5, 1.})
+            {
+                Tank->SetStored(0, Kind.Fluid, Share * Kind.Holds);
+                Tank->GetWorldTimerManager().ClearAllTimersForObject(Tank);
+                Tank->Measure();
+                Check(Tank->GetLevel(0) == (Share == .0001 ? 1 : int32(Share * 200)) && Gauge->GetVisibleFlag() == (Share > 0) && (Share == 0 || FMath::IsNearlyEqual(Gauge->GetRelativeScale3D().Z, FMath::Max(Share, .005), .001)), FString::Printf(TEXT("%s, %.2f%% full: gauge %d of 200"), *Name, Share * 100, Tank->GetLevel(0)));
+            }
+            Tank->Destroy();
+        }
+    }
+    void TankRules()
+    {
+        const FVector At = TankBase + FVector(0, -30000, 0);
+        auto *Silo = Build<AHyperstorageTank>(AHyperstorageTankSilo::StaticClass(), At), *Small = Build<AHyperstorageTank>(AHyperstorageTankSmall::StaticClass(), At + FVector(5000, 0, 0)), *Of = Build<AHyperstorageTank>(AHyperstorageTankOil::StaticClass(), At + FVector(10000, 0, 0));
+        FHyperstorageTankRules Bad;
+        Bad.Ins = {{EFlow::Batch, 500, 900}, {EFlow(99)}, {}, {}};
+        Bad.Outs = {{EFlow::Below}, {EFlow::Batch, 40, 90}};
+        Bad.Only = {Plate, Water};
+        Silo->SetRules(Bad);
+        FHyperstorageTankRules Good;
+        Good.Ins = {{EFlow::Off, 100, 99}, {EFlow::Off}}, Good.Outs = {{EFlow::Off}, {EFlow::Batch, 40, 39}, {}}, Good.Only = {nullptr};
+        Check(Silo->GetRules() == Good, TEXT("tank rules, nonsense is put right"));
+        Good.Outs[0] = {EFlow::Above, 70}, Good.Only = {Water};
+        Silo->SetRules(Good);
+        auto *Copy = IFGFactoryClipboardInterface::Execute_CopySettings(Silo);
+        IFGFactoryClipboardInterface::Execute_PasteSettings(Small, Copy, nullptr);
+        IFGFactoryClipboardInterface::Execute_PasteSettings(Of, Copy, nullptr);
+        Check(Small->GetRules().Ins == TArray<FHyperstorageFlow>{Good.Ins[0]} && Small->GetRules().Outs == TArray<FHyperstorageFlow>{Good.Outs[0]} && Small->GetRules().Only[0] == Water && Of->GetRules().Outs == Good.Outs && !Of->GetRules().Only[0], TEXT("tank rules, copied to other tanks"));
+        FHyperstorageTankRules Fresh;
+        Fresh.Fit(2, 3, 1);
+        Fresh.Only = {Water};
+        const auto Whens = [&](EHyperstorageTankPreset Which) {
+            FString Text;
+            for (const auto &Side : {Good.Preset(Which).Ins, Good.Preset(Which).Outs})
+                for (const FHyperstorageFlow &Each : Side)
+                    Text += FString::Printf(TEXT("%d "), int32(Each.When));
+            return Text;
+        };
+        using EPreset = EHyperstorageTankPreset;
+        Check(Good.Preset(EPreset::Normal) == Fresh && Whens(EPreset::Overflow) == TEXT("0 0 0 0 1 ") && Whens(EPreset::Reserve) == TEXT("0 0 0 1 1 ") && Whens(EPreset::Byproduct) == TEXT("0 2 0 0 0 ") && Whens(EPreset::Batches) == TEXT("0 0 3 3 3 "), TEXT("tank rules, the presets"));
+        const auto Colour = [&](const TCHAR *Name) { return GetNameSafe(this->Part(Silo, Name)->GetMaterial(0)); };
+        Check(Colour(TEXT("PipeIn0Light")).EndsWith(TEXT("Off")) && Colour(TEXT("PipeOut0Light")).EndsWith(TEXT("Leftovers")) && Colour(TEXT("PipeOut1Light")).EndsWith(TEXT("Chosen")) && Colour(TEXT("PipeOut2Light")).EndsWith(TEXT("Any")), TEXT("tank rules, each port's light shows its rule"));
+        Silo->SetStored(0, Water, 1000);
+        Silo->Empty(0);
+        Check(Silo->GetStored(0) == 0 && !Silo->GetFluid(0) && Silo->GetRules() == Good, TEXT("a tank is emptied and keeps its rules"));
+        Silo->Destroy(), Small->Destroy(), Of->Destroy();
+    }
+    /** The real build gun's holograms: each tank on the ground, and a Mk.2 pipe from one tank to the next. */
+    AHyperstorageTank *ByHandFrom = nullptr, *ByHandTo = nullptr;
+    void TanksByHologram()
+    {
+        FActorSpawnParameters Always;
+        Always.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        const FVector At = TankBase + FVector(0, -45000, 0);
+        auto *By = World->SpawnActor<AFGCharacterPlayer>(LoadClass<AFGCharacterPlayer>(nullptr, TEXT("/Game/FactoryGame/Character/Player/Char_Player.Char_Player_C")), At + FVector(0, 0, 5000), FRotator::ZeroRotator, Always);
+        if (!By)
+            return Check(false, TEXT("a player to build tanks with"));
+        const auto Against = [By](AFGHologram *H) {
+            H->ValidatePlacementAndCost(By->GetInventory());
+            TArray<TSubclassOf<UFGConstructDisqualifier>> All;
+            H->GetConstructDisqualifiers(All);
+            FString Why;
+            for (const TSubclassOf<UFGConstructDisqualifier> &Each : All)
+                if (!Each->GetName().Contains(TEXT("Unaffordable")) && !Each->GetName().Contains(TEXT("Initializing")))
+                    Why += TEXT(" ") + Each->GetName();
+            return Why;
+        };
+        UClass *Foundation = Load<AFGBuildable>(TEXT("Buildable/Building/Foundation/Build_Foundation_8x4_01"));
+        for (int32 Lane = 0; Lane < Tanks.Num(); ++Lane)
+        {
+            auto *Floor = Build<AFGBuildable>(Foundation, At + FVector(5000 * Lane, 0, 0));
+            const FVector Top = At + FVector(5000 * Lane, 0, 200);
+            AFGHologram *H = Floor ? AFGHologram::SpawnHologramFromRecipe(Tanks[Lane].Recipe, By, Top, By) : nullptr;
+            if (!H)
+            {
+                Check(false, GetNameSafe(Tanks[Lane].Recipe) + TEXT(": no hologram"));
+                continue;
+            }
+            FHitResult Hit(Floor, Floor->FindComponentByClass<UPrimitiveComponent>(), Top, FVector::UpVector);
+            Hit.bBlockingHit = true;
+            const bool bValid = H->IsValidHitResult(Hit);
+            H->UpdateHologramPlacement(Hit);
+            const FString Why = Against(H);
+            TArray<AActor *> Children;
+            auto *New = bValid && Why.IsEmpty() ? Cast<AHyperstorageTank>(H->Construct(Children, FNetConstructionID())) : nullptr;
+            Check(New && New->GetIns().Num() == Tanks[Lane].In, FString::Printf(TEXT("%s on a foundation: valid %d, at %s, against it:%s"), *Tanks[Lane].Recipe->GetName(), bValid, *(H->GetActorLocation() - Top).ToCompactString(), *Why));
+            H->Destroy();
+            if (New)
+                New->Destroy();
+            Floor->Destroy();
+        }
+        // The pipe.
+        ByHandFrom = Build<AHyperstorageTank>(AHyperstorageTankLarge::StaticClass(), At + FVector(0, 10000, 0));
+        ByHandTo = Build<AHyperstorageTank>(AHyperstorageTankLarge::StaticClass(), At + FVector(0, 13000, 0));
+        ByHandFrom->SetStored(0, Water, 5000);
+        UClass *Recipe = LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_PipelineMK2.Recipe_PipelineMK2_C"));
+        AFGHologram *H = Recipe ? AFGHologram::SpawnHologramFromRecipe(Recipe, By, At, By) : nullptr;
+        if (!H)
+            return Check(false, TEXT("no Mk.2 pipe hologram"));
+        UHyperstoragePipePort *Ends[] = {ByHandFrom->GetOuts()[0], ByHandTo->GetIns()[0]};
+        FString Steps;
+        bool bDone = false;
+        for (UHyperstoragePipePort *End : Ends)
+        {
+            FHitResult Hit(End->GetOwner(), Part(End->GetOwner(), TEXT("Body")), End->GetComponentLocation() - End->GetForwardVector() * 20, End->GetForwardVector());
+            Hit.bBlockingHit = true;
+            H->UpdateHologramPlacement(Hit);
+            H->UpdateHologramPlacement(Hit);
+            Steps += FString::Printf(TEXT(" [snapped, against it:%s]"), *Against(H));
+            bDone = H->DoMultiStepPlacement(false);
+        }
+        TArray<AActor *> Children;
+        auto *New = bDone ? Cast<AFGBuildablePipeline>(H->Construct(Children, FNetConstructionID())) : nullptr;
+        H->Destroy();
+        Check(New && FarEnd(Ends[0]) == Ends[1], FString::Printf(TEXT("a pipe built by hand joins two tanks: %d,%s"), bDone, *Steps));
+        By->Destroy();
+    }
+    /** Another fluid upstream: what is left in the pipe holds an emptied tank to the old one, until the pipe is emptied too. */
+    void ChangeFluid()
+    {
+        auto *Near = Build<AHyperstorageTank>(AHyperstorageTankSmall::StaticClass(), TankBase + FVector(0, -75000, 0));
+        Pipe(Near->GetIns()[0], {Fast, 600}, Water);
+        Later(20, [this, Near] {
+            auto *Far = Cast<AHyperstorageTank>(FarEnd(Near->GetIns()[0]) ? FarEnd(Near->GetIns()[0])->GetOwner() : nullptr);
+            if (!Far)
+                return Check(false, TEXT("change of fluid: no far tank"));
+            float Content = 0, Most = 0;
+            TSubclassOf<UFGItemDescriptor> Fluid;
+            Near->GetTankReading(Content, Most, Fluid);
+            Check(Content > 10 && FMath::Abs(Content - Near->GetStored(0)) < .1 && Most == 400 && Fluid == Water && Near->FindFunction(TEXT("GetTankReading")), FString::Printf(TEXT("a tank's reading for other mods: %.0f of %.0f m³"), Content, Most));
+            Far->SetStored(0, Oil, 5000);
+            Near->Empty(0);
+            Later(8, [this, Near, Far] {
+                Check(Near->GetFluid(0) == Water && Near->GetStored(0) > 0, FString::Printf(TEXT("emptied without its pipe, the rest of the old fluid runs in: %.1f m³ of %s"), Near->GetStored(0), *GetNameSafe(Near->GetFluid(0))));
+                Near->Empty(0, true);
+                Later(15, [this, Near, Far] {
+                    Check(Near->GetFluid(0) == Oil && Near->GetStored(0) > 50 && Near->GetTrouble() == EHyperstorageTankTrouble::None && Far->GetTrouble() == EHyperstorageTankTrouble::None,
+                          FString::Printf(TEXT("emptied with its pipe, it takes the new fluid: %.1f m³ of %s"), Near->GetStored(0), *GetNameSafe(Near->GetFluid(0))));
+                    Near->Destroy(), Far->Destroy();
+                });
+            });
+        });
+    }
+    void ReadByHand()
+    {
+        if (ByHandFrom && ByHandTo)
+        {
+            Check(ByHandTo->GetStored(0) > 300 && ByHandTo->GetFluid(0) == Water, FString::Printf(TEXT("water runs through the pipe built by hand: %.0f m³ of %s"), ByHandTo->GetStored(0), *GetNameSafe(ByHandTo->GetFluid(0))));
+            // Taking the tank down leaves the pipe and the other tank working.
+            ByHandTo->Destroy();
+            Later(3, [this] { Check(!ByHandFrom->GetOuts()[0]->GetPipeConnection() || !FarEnd(ByHandFrom->GetOuts()[0]), TEXT("a tank taken down lets go of its pipe")); });
+        }
+    }
+    /** From a blueprint: the rules come along, what was in it doesn't. */
+    void TankBlueprint()
+    {
+        auto *Tank = Build<AHyperstorageTank>(AHyperstorageTankSmall::StaticClass(), TankBase + FVector(0, -60000, 0), [this](AHyperstorageTank *New) {
+            FStructProperty *Rules = CastFieldChecked<FStructProperty>(AHyperstorageTank::StaticClass()->FindPropertyByName(TEXT("Rules")));
+            Rules->ContainerPtrToValuePtr<FHyperstorageTankRules>(New)->Outs = {{EFlow::Above, 60}};
+            CastFieldChecked<FArrayProperty>(AHyperstorageTank::StaticClass()->FindPropertyByName(TEXT("Stored")))->ContainerPtrToValuePtr<TArray<double>>(New)->Add(200);
+            CastFieldChecked<FArrayProperty>(AHyperstorageTank::StaticClass()->FindPropertyByName(TEXT("Fluids")))->ContainerPtrToValuePtr<TArray<TSubclassOf<UFGItemDescriptor>>>(New)->Add(Water);
+            New->PostSerializedFromBlueprint(false);
+        });
+        Check(Tank && Tank->GetStored(0) == 0 && !Tank->GetFluid(0) && Tank->GetRules().Outs[0].At == 60, TEXT("a tank from a blueprint has its rules and no fluid"));
+        if (Tank)
+            Tank->Destroy();
+    }
+
     void Kept(const TArray<AHyperstorageContainer *> &Found)
     {
         int32 Joined = 0, Ports = 0;
@@ -604,7 +1034,20 @@ struct FHyperstorageSelfTest
                 Joined += Each->IsConnected();
         }
         Check(Joined == Ports, FString::Printf(TEXT("the save kept the belts on the ports (%d of %d)"), Joined, Ports));
-        Finish();
+        // The tanks are found by where they stand, their far tanks by their pipes.
+        for (int32 Index = 0; Index < TankCases.Num(); ++Index)
+        {
+            TActorIterator<AHyperstorageTank> It(World);
+            while (It && !It->GetActorLocation().Equals(TankPlace(Index), 10))
+                ++It;
+            TankOf.Add(It ? *It : nullptr);
+            FHyperstorageTankRules Want = TankCases[Index].Rules;
+            if (It)
+                Want.Fit(It->GetIns().Num(), It->GetOuts().Num(), It->GetRooms());
+            Check(It && It->GetClass() == TankCases[Index].Class && It->GetRules() == Want && FMath::Abs(It->GetStored(0) / It->GetCapacity() - TankCases[Index].Share) < .5,
+                  FString::Printf(TEXT("the save kept the tank with %s: %.0f m³ of %s"), *TankCases[Index].Name, It ? It->GetStored(0) : -1, It ? *GetNameSafe(It->GetFluid(0)) : TEXT("")));
+        }
+        Later(20, [this] { ReadTankCases(TEXT("loaded"), [this] { Finish(); }); });
     }
 
     static void Run(AHyperstorageSubsystem *On)
@@ -614,11 +1057,22 @@ struct FHyperstorageSelfTest
         for (TActorIterator<AHyperstorageContainer> It(Test->World); It; ++It)
             Found.Add(*It);
         UE_LOG(LogHyperstorage, Display, TEXT("SELFTEST start, %d containers"), Found.Num());
+        Test->NameTankCases();
         if (Found.Num())
             return Test->Kept(Found);
+        Test->TankPlaces();
+        Test->TankRules();
+        Test->TankBlueprint();
+        Test->TanksByHologram();
+        Test->SetTankCases();
+        Test->ChangeFluid();
+        Test->Later(50.f, [Test] { Test->ReadByHand(); });
+        Test->Later(60.f, [Test] { Test->ReadTankCases(TEXT("tanks"), [Test] { Test->Finish(); }); });
         Test->Menu();
+        Test->Tab();
         Test->Ports();
         Test->Stacking();
+        Test->Rings();
         Test->RulesAtOnce();
         Test->ByHand();
         Test->Speed();
@@ -627,10 +1081,7 @@ struct FHyperstorageSelfTest
         Test->SetBelts();
         Test->Later(3.f, [Test] { Test->ReadGauges(); });
         Test->Later(16.f, [Test] { Test->ReadCases(); });
-        Test->Later(27.f, [Test] {
-            Test->ReadFreed();
-            Test->Finish();
-        });
+        Test->Later(27.f, [Test] { Test->ReadFreed(); });
         // The belts fill first, then twelve seconds of counting.
         Test->Later(8.f, [Test] {
             const double Start = Test->World->GetTimeSeconds();

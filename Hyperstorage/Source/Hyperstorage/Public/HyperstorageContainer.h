@@ -175,4 +175,12 @@ class HYPERSTORAGE_API AHyperstorageSilo : public AHyperstorageContainer
     GENERATED_BODY()
   public:
     AHyperstorageSilo();
+    virtual void BeginPlay() override;
+
+  private:
+    /** Under something stacked on its hatch, a Silo wears a ring as wide as its base. Each machine sees to its own. */
+    void ShowRing();
+    UPROPERTY(Transient)
+    TObjectPtr<class UFGColoredInstanceMeshProxy> Ring;
+    FTimerHandle RingTimer;
 };

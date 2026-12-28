@@ -1,5 +1,8 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Configuration/ModConfiguration.h"
+#include "FGBuildCategory.h"
+#include "FGBuildSubCategory.h"
 #include "FGRecipe.h"
 #include "FGSchematic.h"
 #include "Module/GameInstanceModule.h"
@@ -17,8 +20,41 @@ class HYPERSTORAGE_API UHyperstorageDescriptor : public UFGBuildingDescriptor
 {
     GENERATED_BODY()
   public:
-    /** Named as the container, and placed Order after the game's Industrial Storage Container in the build menu. */
+    /** Named as the container, and placed Order after the game's own (VanillaDescriptor) in the build menu. */
     void Setup(TSubclassOf<class AFGBuildable> Buildable, UClass *VanillaDescriptor, UTexture2D *Small, UTexture2D *Big, float Order);
+    /** Into the Hyper tab, or back beside the game's own. */
+    void Place(bool bInTab);
+    const UClass *GetBeside() const { return Beside; }
+
+  private:
+    const UClass *Beside = nullptr; // the game's descriptor, kept loaded by SetUp
+};
+
+/** The shared "Hyper" build menu tab. The other Hyper mods define the same one; all use the first one loaded, ours last. */
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageHyperCategory : public UFGBuildCategory
+{
+    GENERATED_BODY()
+  public:
+    UHyperstorageHyperCategory();
+};
+
+/** Hyperstorage's section in the Hyper tab. */
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageSubCategory : public UFGBuildSubCategory
+{
+    GENERATED_BODY()
+  public:
+    UHyperstorageSubCategory();
+};
+
+/** Client-side preferences (pause menu > Mods): where the build menu shows ours. */
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageConfig : public UModConfiguration
+{
+    GENERATED_BODY()
+  public:
+    UHyperstorageConfig();
 };
 UCLASS()
 class HYPERSTORAGE_API UHyperstorageHalfDescriptor : public UHyperstorageDescriptor
@@ -57,6 +93,46 @@ class HYPERSTORAGE_API UHyperstorageCollectorDescriptor : public UHyperstorageDe
 };
 UCLASS()
 class HYPERSTORAGE_API UHyperstorageSiloDescriptor : public UHyperstorageDescriptor
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankSmallDescriptor : public UHyperstorageDescriptor
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankLargeDescriptor : public UHyperstorageDescriptor
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankSiloDescriptor : public UHyperstorageDescriptor
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankMultiDescriptor : public UHyperstorageDescriptor
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankOilDescriptor : public UHyperstorageDescriptor
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankFuelDescriptor : public UHyperstorageDescriptor
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankWaterDescriptor : public UHyperstorageDescriptor
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankGasDescriptor : public UHyperstorageDescriptor
 {
     GENERATED_BODY()
 };
@@ -113,6 +189,46 @@ class HYPERSTORAGE_API UHyperstorageSiloRecipe : public UHyperstorageRecipe
 {
     GENERATED_BODY()
 };
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankSmallRecipe : public UHyperstorageRecipe
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankLargeRecipe : public UHyperstorageRecipe
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankSiloRecipe : public UHyperstorageRecipe
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankMultiRecipe : public UHyperstorageRecipe
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankOilRecipe : public UHyperstorageRecipe
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankFuelRecipe : public UHyperstorageRecipe
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankWaterRecipe : public UHyperstorageRecipe
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankGasRecipe : public UHyperstorageRecipe
+{
+    GENERATED_BODY()
+};
 
 UCLASS()
 class HYPERSTORAGE_API UHyperstorageUnlock : public UFGUnlockRecipe
@@ -121,7 +237,8 @@ class HYPERSTORAGE_API UHyperstorageUnlock : public UFGUnlockRecipe
   public:
     UHyperstorageUnlock()
     {
-        mRecipes = {UHyperstorageHalfRecipe::StaticClass(), UHyperstorageStandardRecipe::StaticClass(), UHyperstorageTallRecipe::StaticClass(), UHyperstorageDoubleRecipe::StaticClass(), UHyperstorageVaultRecipe::StaticClass(), UHyperstorageSplitterRecipe::StaticClass(), UHyperstorageCollectorRecipe::StaticClass(), UHyperstorageSiloRecipe::StaticClass()};
+        mRecipes = {UHyperstorageHalfRecipe::StaticClass(), UHyperstorageStandardRecipe::StaticClass(), UHyperstorageTallRecipe::StaticClass(), UHyperstorageDoubleRecipe::StaticClass(), UHyperstorageVaultRecipe::StaticClass(), UHyperstorageSplitterRecipe::StaticClass(), UHyperstorageCollectorRecipe::StaticClass(), UHyperstorageSiloRecipe::StaticClass(),
+                    UHyperstorageTankSmallRecipe::StaticClass(), UHyperstorageTankLargeRecipe::StaticClass(), UHyperstorageTankSiloRecipe::StaticClass(), UHyperstorageTankMultiRecipe::StaticClass(), UHyperstorageTankOilRecipe::StaticClass(), UHyperstorageTankFuelRecipe::StaticClass(), UHyperstorageTankWaterRecipe::StaticClass(), UHyperstorageTankGasRecipe::StaticClass()};
     }
 };
 
@@ -155,6 +272,11 @@ class HYPERSTORAGE_API UHyperstorageGameInstanceModule : public UGameInstanceMod
   public:
     UHyperstorageGameInstanceModule();
     virtual void DispatchLifecycleEvent(ELifecyclePhase Phase) override;
+
+  private:
+    /** Applies the "Show in the Hyper build menu tab" setting; bound to its change so the build menu follows at once. */
+    UFUNCTION()
+    void PlaceInMenu();
 };
 
 UCLASS()

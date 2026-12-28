@@ -10,6 +10,16 @@ blender -b --factory-startup --python scripts/make-models.py -- export
 blender -b --factory-startup --python scripts/make-models.py -- icons            # or only some: icons Silo Vault
 ```
 
+The fluid tanks are `scripts/tanks.py`, from the same parts. Its `export` replaces only the tanks' files and rows:
+
+```bash
+blender -b --factory-startup --python scripts/tanks.py -- export
+blender -b --factory-startup --python scripts/tanks.py -- icons                  # or only some: icons Oil Fuel
+blender -b --factory-startup --python scripts/tanks.py -- <folder> 1600 64 family   # a picture of all eight, or name one
+```
+
+`PORTS` and `GAUGES` there are also in `HyperstorageTank.cpp`: change both.
+
 For a look at the models in a lit scene, with belts:
 
 ```bash

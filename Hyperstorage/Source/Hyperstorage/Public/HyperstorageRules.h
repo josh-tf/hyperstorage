@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "FGFactoryClipboard.h"
 #include "FGRemoteCallObject.h"
+#include "HyperstorageTank.h"
 #include "Resources/FGItemDescriptor.h"
 #include "Templates/SubclassOf.h"
 #include "HyperstorageRules.generated.h"
@@ -111,6 +112,10 @@ class HYPERSTORAGE_API UHyperstorageRemoteCallObject : public UFGRemoteCallObjec
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
     UFUNCTION(Server, Reliable)
     void Server_SetRules(class AHyperstorageContainer *Box, const FHyperstorageRules &Rules);
+    UFUNCTION(Server, Reliable)
+    void Server_SetTankRules(class AHyperstorageTank *Tank, const FHyperstorageTankRules &Rules);
+    UFUNCTION(Server, Reliable)
+    void Server_EmptyTank(class AHyperstorageTank *Tank, int32 Room, bool bPipes);
 
   private:
     UPROPERTY(Replicated)

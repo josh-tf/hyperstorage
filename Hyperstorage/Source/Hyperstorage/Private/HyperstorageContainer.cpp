@@ -2,7 +2,6 @@
 #include "HyperstorageContainer.h"
 #include "HyperstorageWindow.h"
 #include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMesh.h"
 #include "FGColoredInstanceMeshProxy.h"
 #include "FGFactoryConnectionComponent.h"
 #include "FGFactoryLegsComponent.h"
@@ -11,11 +10,10 @@
 #include "FGPlayerController.h"
 #include "Hologram/FGStackableStorageHologram.h"
 #include "Hyperstorage.h"
-#include "Materials/MaterialInterface.h"
+#include "HyperstorageParts.h"
 #include "Misc/ScopeLock.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
-#include "UObject/StrongObjectPtr.h"
 #include "UObject/UnrealType.h"
 
 namespace HyperstorageParts
@@ -26,40 +24,6 @@ const TCHAR *const Reject = TEXT("Reject0");
 constexpr int32 WaitingRoom = 200;
 /** Two by two, on a 10 m wide end. */
 const TArray<FHyperstoragePort> Four = {{-250, 0}, {250, 0}, {-250, 400}, {250, 400}};
-
-/** Loaded once, by the class default objects, and kept. */
-template <typename T> T *Asset(const FString &Name)
-{
-    static TMap<FString, TStrongObjectPtr<UObject>> Loaded;
-    if (const TStrongObjectPtr<UObject> *Known = Loaded.Find(Name))
-        return Cast<T>(Known->Get());
-    T *Found = LoadObject<T>(nullptr, *FString::Printf(TEXT("/Hyperstorage/Models/%s.%s"), *Name, *Name), nullptr, LOAD_NoWarn);
-    if (!Found)
-    {
-#if WITH_EDITOR
-        UE_LOG(LogHyperstorage, Warning, TEXT("No %s yet"), *Name); // a build's first editor run is the one that imports them
-#else
-        UE_LOG(LogHyperstorage, Error, TEXT("Could not load %s; containers show without it"), *Name);
-#endif
-    }
-    Loaded.Add(Name, TStrongObjectPtr<UObject>(Found));
-    return Found;
-}
-UMaterialInterface *Colour(const TCHAR *Name) { return Asset<UMaterialInterface>(FString(TEXT("MI_HyperstorageLight")) + Name); }
-UStaticMesh *Mesh(const FString &Name) { return Asset<UStaticMesh>(TEXT("SM_Hyperstorage") + Name); }
-
-/** What glows: no collision, and not drawn past 250 m. */
-void Light(UStaticMeshComponent *Part, USceneComponent *Root, const FString &Model, const TCHAR *Colour = nullptr)
-{
-    Part->SetupAttachment(Root);
-    Part->SetStaticMesh(Mesh(Model));
-    Part->SetCollisionProfileName(TEXT("NoCollision"));
-    Part->SetCastShadow(false);
-    Part->LDMaxDrawDistance = Part->CachedMaxDrawDistance = 25000.f;
-    if (Colour)
-        if (UMaterialInterface *Material = HyperstorageParts::Colour(Colour))
-            Part->SetMaterial(0, Material);
-}
 
 /** The stack itself, not a copy: the game keeps that function to its own classes and those made from them. */
 const FInventoryStack &StackAt(const UFGInventoryComponent &Inventory, int32 Slot)
@@ -197,6 +161,41 @@ AHyperstorageSilo::AHyperstorageSilo()
     mDescription = NSLOCTEXT("Hyperstorage", "SiloInfo", "Holds 1,000,000 of a single item. Two belts in, two out.");
     SlotSize = 1000000;
     Shape(TEXT("Silo"), 1000, 1600, 1, 1, {{-250, 0}, {250, 0}}, {{-250, 0}, {250, 0}}, 1000, 460); // SILO_GAUGE in make-models.py
+    HyperstorageParts::Mesh(TEXT("SiloRing")); // loaded now, for ShowRing
+}
+
+void AHyperstorageSilo::BeginPlay()
+{
+    Super::BeginPlay();
+    // ponytail: a look twice a second, as nothing tells a container what is built on it, least of all the game's own.
+    GetWorldTimerManager().SetTimer(RingTimer, this, &AHyperstorageSilo::ShowRing, .5f, true, FMath::FRandRange(.05f, .5f));
+}
+
+void AHyperstorageSilo::ShowRing()
+{
+    const FVector Top = GetActorLocation() + FVector(0, 0, mStackingHeight);
+    FHitResult Hit;
+    FCollisionQueryParams Not(SCENE_QUERY_STAT(HyperstorageSiloRing), false, this);
+    GetWorld()->LineTraceSingleByChannel(Hit, Top - FVector(0, 0, 20), Top + FVector(0, 0, 100), ECC_Visibility, Not);
+    const auto *On = Cast<AFGBuildableStorage>(Hit.GetActor());
+    const bool bStacked = On && On->GetActorLocation().Equals(Top, 5);
+    if (bStacked == (Ring != nullptr))
+        return;
+    if (!bStacked)
+    {
+        Ring->DestroyComponent();
+        Ring = nullptr;
+        return;
+    }
+    // Made when needed, as Hyperpipes' lights are: hiding a part does not take it out of the game's instances.
+    Ring = NewObject<UFGColoredInstanceMeshProxy>(this);
+    Ring->SetStaticMesh(HyperstorageParts::Mesh(TEXT("SiloRing")));
+    Ring->SetCollisionProfileName(TEXT("BlockAll"));
+    Ring->SetMobility(EComponentMobility::Static);
+    Ring->SetOptimizationCategory(EDistanceCullCategory::FGDCC_BuildingBig);
+    Ring->SetupAttachment(RootComponent);
+    Ring->RegisterComponent();
+    Ring->SetCustomizationData(GetCustomizationData_Native()); // the Silo's paint; later paint reaches it with the rest
 }
 
 void AHyperstorageContainer::BeginPlay()
