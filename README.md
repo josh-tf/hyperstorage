@@ -42,9 +42,9 @@ Every size also has a **side port**, one more output that gives Leftovers until 
 
 ### Stacking
 
-![A Silo on its own, under a Vault and under another Silo, with the support ring](docs/media/stacking.png)
+![A Silo on its own, under a Vault and under another Silo, with the support frame](docs/media/stacking.png)
 
-Stack a container on a Silo and a support ring appears under it by itself, as wide as the Silo's base and in the Silo's paint. Take the container away and the ring goes too.
+Stack a container on a Silo and a support frame appears under it by itself, as wide as the Silo's base and in the Silo's paint. Take the container away and the frame goes too.
 
 ## Rules
 

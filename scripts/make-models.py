@@ -884,7 +884,7 @@ def icon(name, files):
 
 
 def stacked(name):
-    """A container on a Silo, for a picture: the Silo wears its ring."""
+    """A container on a Silo, for a picture: the Silo wears its support frame (silo_ring)."""
     upper = turned(model(name), Matrix.Translation((0, 0, RING[2])))
     before = meshes()
     silo_ring()

@@ -19,8 +19,8 @@ const pages = {
   'lineup-tanks.png': toScale([['TankSmall', 'Small Tank', '400 m³', '1 in, 1 out'], ['TankLarge', 'Large Tank', '5,000 m³', '2 in, 2 out'], ['TankSilo', 'Fluid Silo', '50,000 m³', '2 in, 3 out'],
     ['TankMulti', 'Multi Tank', '4 x 1,250 m³', '4 in, 4 out'], ['TankOil', 'Oil Silo', '25,000 m³', '2 in, 3 out'], ['TankFuel', 'Fuel Silo', '12,000 m³', '2 in, 2 out'],
     ['TankWater', 'Water Tower', '10,000 m³', '1 in, 3 out'], ['TankGas', 'Gas Tank', '10,000 m³', '1 in, 3 out']], 6.7, 4),
-  // The ring a Silo shows under what is stacked on it. The widths make the lower Silos equal.
-  'stacking.png': lineup(ink, [['silo', 'On its own', 'No ring', 190], ['onvault', 'Under a Vault', 'The ring appears', 207.5], ['onsilo', 'Under a Silo', 'The ring appears', 200]]
+  // The support frame a Silo shows under what is stacked on it. The widths make the lower Silos equal.
+  'stacking.png': lineup(ink, [['silo', 'On its own', 'No frame needed', 190], ['onvault', 'Under a Vault', 'Support frame appears', 207.5], ['onsilo', 'Under a Silo', 'Support frame appears', 200]]
     .map(([n, name, note, width]) => [render(n), name, note, {width}]), {columns: 3, picture: 520}),
 };
 await draw(only ? {[only]: pages[only]} : pages);
