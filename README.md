@@ -2,7 +2,7 @@
 
 ![Hyperstorage](docs/media/banner.png)
 
-An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod with storage containers in eight sizes, and rules for each one: what it keeps, what each output gives, and where everything else goes.
+An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod: additional storage options in eight sizes, with advanced rules for each container: what it keeps, what each output gives, and where everything else goes.
 
 Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers. In beta.
 
@@ -149,6 +149,8 @@ Empty and dismantle your containers first. They go with the mod, and so does wha
 Use the same mod version on host and clients, and keep a backup of saves you test with.
 
 ## See also
+
+Hyperstorage is part of **[the Hyper series](https://github.com/josh-tf/hyper-series)**. That page shows all the mods and how they work together.
 
 - **[Hyperbelt](https://ficsit.app/mod/Hyperbelt)** ([GitHub](https://github.com/josh-tf/hyperbelt)): six tiers of belt and lift plus the Flux, up to 240,000 items a minute.
 - **[Hyperpipes](https://ficsit.app/mod/Hyperpipes)** ([GitHub](https://github.com/josh-tf/hyperpipes)): six tiers of pipe plus the Flux, up to 60,000 m³ of fluid a minute.
