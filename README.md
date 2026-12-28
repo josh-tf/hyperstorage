@@ -40,6 +40,12 @@ Every size also has a **side port**, one more output that gives Leftovers until 
 | Collector Vault | 10 x 10 x 8 | 4 / 1 | 200 stacks | Bringing several lines together |
 | Silo | 10 x 10 x 16 | 2 / 2 | 1,000,000 of one item | A deep buffer. Anything else that arrives is Leftovers |
 
+### Stacking
+
+![A Silo on its own, under a Vault and under another Silo, with the support ring](docs/media/stacking.png)
+
+Stack a container on a Silo and a support ring appears under it by itself, as wide as the Silo's base and in the Silo's paint. Take the container away and the ring goes too.
+
 ## Rules
 
 ![The rules window of a Vault, set up as a sorter](docs/media/rules.png)
@@ -172,7 +178,6 @@ There is nothing to research yet: everything is unlocked from the start. Researc
 
 ## Good to know
 
-- Something stacked on a Silo rests on a ring as wide as the Silo's base, which appears by itself.
 - One item waiting at the front of a belt holds up the ones behind it. If Leftovers is blocked, connect a belt to the side port or make room on it.
 - An output set to Anything gives what lies first in the container. It doesn't mix items evenly.
 - Hyperstorage's text is in English only for now.
