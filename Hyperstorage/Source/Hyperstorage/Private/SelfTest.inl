@@ -228,22 +228,60 @@ struct FHyperstorageSelfTest
                 Stack(By, Sizes[Lane].Recipe, Under, Sizes[Lane].Height, true);
                 Under->Destroy();
             }
+        for (int32 Lane = 0; By && Lane < Tanks.Num(); ++Lane)
+            if (auto *Under = Build<AHyperstorageTank>(Tanks[Lane].Class, At + FVector(5000 * Lane, 10000, 0)))
+            {
+                // On its own kind only, and only those that stack: the rest have no height to ask for.
+                const double Up = Under->GetStackHeight();
+                Check((Up > 0) == (Lane < 4) && (Up <= 0 || Up >= Tanks[Lane].Height), FString::Printf(TEXT("%s stacks at %.0f"), *Tanks[Lane].Class->GetName(), Up));
+                Stack(By, Tanks[Lane].Recipe, Under, Up > 0 ? Up : Tanks[Lane].Height, Up > 0);
+                Stack(By, Tanks[Lane ? 0 : 1].Recipe, Under, Up > 0 ? Up : Tanks[Lane].Height, false);
+                Under->Destroy();
+            }
         Check(By != nullptr, TEXT("a player to build with"));
         if (By)
             By->Destroy();
+    }
+    static UStaticMeshComponent *PartOf(const AActor *Of, const FString &Model)
+    {
+        TInlineComponentArray<UStaticMeshComponent *> All(Of);
+        for (UStaticMeshComponent *Each : All)
+            if (Each->GetStaticMesh() && Each->GetStaticMesh()->GetName() == Model)
+                return Each;
+        return nullptr;
+    }
+    /** A tank wears its frame under another of its kind, and only then. */
+    void Frames()
+    {
+        for (int32 Lane = 0; Lane < 4; ++Lane)
+        {
+            const FTankKind &Kind = Tanks[Lane];
+            const FString Model = Kind.Class->GetName().Replace(TEXT("HyperstorageTank"), TEXT("SM_HyperstorageTank")) + TEXT("Frame");
+            const FVector At = Base + FVector(5000 * Lane, 20000, 60000), Up(0, 0, GetDefault<AHyperstorageTank>(Kind.Class)->GetStackHeight());
+            auto *Low = Build<AHyperstorageTank>(Kind.Class, At), *High = Build<AHyperstorageTank>(Kind.Class, At + Up);
+            if (!Low || !High)
+                return Check(false, Model + TEXT(": two tanks"));
+            Later(2, [=, this] {
+                FHitResult Hit;
+                const FVector From = At + Up + FVector(Kind.Width, 0, -30);
+                const bool bHit = Low->ActorLineTraceSingle(Hit, From, From - FVector(Kind.Width, 0, 0), ECC_Visibility, FCollisionQueryParams());
+                const UStaticMeshComponent *Part = PartOf(Low, Model);
+                Check(Part && Part->GetMaterial(0) && bHit && FMath::Abs(Hit.ImpactPoint.X - At.X - Kind.Width / 2) < 10, FString::Printf(TEXT("%s is there under another, and solid (%d, %.0f out)"), *Model, Part != nullptr, Hit.ImpactPoint.X - At.X));
+                Check(!PartOf(High, Model), Model + TEXT(" is not on the one on top"));
+                High->Destroy();
+                Later(2, [=, this] {
+                    Check(!PartOf(Low, Model), Model + TEXT(" goes with what stood on it"));
+                    Low->Destroy();
+                });
+            });
+        }
     }
     /** A Silo wears its ring under a container, ours or the game's, and only then. */
     void Rings()
     {
         const FVector At = Base + FVector(0, 20000, 30000), Up(0, 0, 1600);
         const auto Silo = [this](const FVector &Where) { return Build<AFGBuildableStorage>(AHyperstorageSilo::StaticClass(), Where); };
-        const auto Ring = [](const AActor *Of) -> UStaticMeshComponent * {
-            TInlineComponentArray<UStaticMeshComponent *> All(Of);
-            for (UStaticMeshComponent *Each : All)
-                if (Each->GetStaticMesh() && Each->GetStaticMesh()->GetName() == TEXT("SM_HyperstorageSiloRing"))
-                    return Each;
-            return nullptr;
-        };
+        const auto Ring = [](const AActor *Of) { return PartOf(Of, TEXT("SM_HyperstorageSiloRing")); };
         AFGBuildableStorage *Low = Silo(At), *High = Silo(At + Up), *Under = Silo(At + FVector(3000, 0, 0)), *Game = Build<AFGBuildableStorage>(Mk2, At + FVector(3000, 0, 0) + Up);
         if (!Low || !High || !Under || !Game)
             return;
@@ -1090,6 +1128,7 @@ struct FHyperstorageSelfTest
         Test->Ports();
         Test->Stacking();
         Test->Rings();
+        Test->Frames();
         Test->RulesAtOnce();
         Test->ByHand();
         Test->Speed();

@@ -21,7 +21,7 @@ rm -rf "$dest/Content"
 mkdir -p "$dest/Content"
 "$engine/Engine/Binaries/Linux/UnrealEditor-Cmd" "$project" -run=pythonscript "-script=$root/scripts/make-assets.py" \
     -unattended -nosplash -nullrhi -DDC-ForceMemoryCache
-for asset in Models/MI_HyperstorageLight{Any,Chosen,Leftovers,Off,Fluid} Models/SM_Hyperstorage{{Half,Standard,Tall,Double,Vault,Splitter,Collector,Silo,Tank{Small,Large,Silo,Multi,Oil,Fuel,Water,Gas}}{,Gauge},SiloRing,Port{,Pipe}{In,Out},Tank{Small,Large,Silo,Multi,Oil,Water,Gas}Band} \
+for asset in Models/MI_HyperstorageLight{Any,Chosen,Leftovers,Off,Fluid} Models/SM_Hyperstorage{{Half,Standard,Tall,Double,Vault,Splitter,Collector,Silo,Tank{Small,Large,Silo,Multi,Oil,Fuel,Water,Gas}}{,Gauge},SiloRing,Port{,Pipe}{In,Out},Tank{Small,Large,Silo,Multi,Oil,Water,Gas}Band,Tank{Small,Large,Silo,Multi}Frame} \
     Icons/T_Hyperstorage{Half,Standard,Tall,Double,Vault,Splitter,Collector,Silo,Tank{Small,Large,Silo,Multi,Oil,Fuel,Water,Gas}}_{256,512} Icons/T_HyperCategory_128; do
     [[ -f "$dest/Content/$asset.uasset" ]] || { echo "Missing generated asset: $asset" >&2; exit 1; }
 done

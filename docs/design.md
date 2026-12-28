@@ -136,7 +136,9 @@ silo tank. A size is a row in a table: width, bays, height, ports. A ninth size 
 - One port on a wide end (Splitter, Collector) is in the middle, under a raised sign: one line to four arrows, or four into one.
 - The Half's side port takes its whole +X side, so its gauge is on the other side only.
 - The Silo is the Double's base with a tank on it; its gauges are on the tank, on the four diagonals.
-- Stacked, a Silo shows a square ring on eight arms (`SiloRing`), so that the wide base above stands on something as wide. Alone it has none.
+- Stacked, a Silo shows a square support frame on eight arms (`SiloRing`), so that the wide base above stands on something as wide. Alone it has none.
+- The Small, Large, Silo and Multi tanks stack on their own kind (`AHyperstorageTankHologram`: the game's own stacking knows only its own storage and buffers), and wear a
+  frame the same way (`Tank...Frame`, `FRAMES` in `tanks.py`, `ShowFrame` for both). The Oil Silo's stair is in the way of one, and the other three have round tops.
 - Fluid tanks: the Small, Large, Silo and Multi have ribs outside the wall (`RIBS` in `tanks.py`, also their collision). The factory sheet's
   yellow (`amber`) is a lamp in the game, so `matte()` moves their handrails to the yellow of the sheet of signs.
 

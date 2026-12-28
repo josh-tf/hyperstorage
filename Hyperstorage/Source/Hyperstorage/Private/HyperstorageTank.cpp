@@ -3,7 +3,6 @@
 #include "FGColoredInstanceMeshProxy.h"
 #include "FGPipeSubsystem.h"
 #include "FGPlayerController.h"
-#include "Hologram/FGFactoryHologram.h"
 #include "Hyperstorage.h"
 #include "HyperstorageParts.h"
 #include "HyperstorageRules.h"
@@ -134,7 +133,7 @@ AHyperstorageTank::AHyperstorageTank()
     CastFieldChecked<FBoolProperty>(AFGBuildable::StaticClass()->FindPropertyByName(TEXT("mIsUseable")))->SetPropertyValue_InContainer(this, true);
     CastFieldChecked<FSoftClassProperty>(AFGBuildable::StaticClass()->FindPropertyByName(TEXT("mInteractWidgetSoftClass")))
         ->SetPropertyValue_InContainer(this, FSoftObjectPtr(FSoftObjectPath(UHyperstorageTankWindow::StaticClass())));
-    mHologramClass = AFGFactoryHologram::StaticClass();
+    mHologramClass = AHyperstorageTankHologram::StaticClass();
     mAllowColoring = true;
     mAllowPatterning = true;
     mShouldApplyCustomizationData = true;
@@ -149,7 +148,7 @@ AHyperstorageTank::AHyperstorageTank()
         HyperstorageParts::Colour(Name); // loaded now, for ShowRules and ShowLevels
 }
 
-void AHyperstorageTank::Shape(const TCHAR *Model, const FVector &Size, float Holds, float GaugeBase, float Lift, const TArray<FHyperstoragePipeAt> &Inputs, const TArray<FHyperstoragePipeAt> &Outputs, int32 RoomCount,
+void AHyperstorageTank::Shape(const TCHAR *Kind, const FVector &Size, float Holds, float GaugeBase, float Lift, const TArray<FHyperstoragePipeAt> &Inputs, const TArray<FHyperstoragePipeAt> &Outputs, int32 RoomCount,
                               bool bBand)
 {
     Capacity = Holds;
@@ -157,7 +156,9 @@ void AHyperstorageTank::Shape(const TCHAR *Model, const FVector &Size, float Hol
     FFGClearanceData Clearance;
     Clearance.ClearanceBox = FBox(FVector(-Size.X / 2, -Size.Y / 2, 0), FVector(Size.X / 2, Size.Y / 2, Size.Z));
     mClearanceData = {Clearance};
-    const FString Name = FString(TEXT("Tank")) + Model;
+    const FString Name = Model = FString(TEXT("Tank")) + Kind;
+    if (StackHeight > 0)
+        HyperstorageParts::Mesh(Name + TEXT("Frame")); // loaded now, for ShowFrame
 #if !WITH_EDITOR // as the container's
     CastFieldChecked<FObjectPropertyBase>(UStaticMeshComponent::StaticClass()->FindPropertyByName(TEXT("StaticMesh")))->SetObjectPropertyValue_InContainer(Body, HyperstorageParts::Mesh(Name));
 #endif
@@ -203,24 +204,28 @@ AHyperstorageTankSmall::AHyperstorageTankSmall()
 {
     mDisplayName = NSLOCTEXT("Hyperstorage", "TankSmall", "Hyperstorage Small Tank");
     mDescription = NSLOCTEXT("Hyperstorage", "TankSmallInfo", "Holds 400 m³ of any fluid, as much as the game's Fluid Buffer. One pipe in, one out, each with a rule of its own.");
+    StackHeight = 700;
     Shape(TEXT("Small"), FVector(500, 500, 650), 400, 318, 10, {{270, 245, 0}}, {{90, 245, 0}});
 }
 AHyperstorageTankLarge::AHyperstorageTankLarge()
 {
     mDisplayName = NSLOCTEXT("Hyperstorage", "TankLarge", "Hyperstorage Large Tank");
     mDescription = NSLOCTEXT("Hyperstorage", "TankLargeInfo", "Holds 5,000 m³ of any fluid. Two pipes in, two out, each with a rule of its own.");
+    StackHeight = 1300;
     Shape(TEXT("Large"), FVector(1000, 1000, 1250), 5000, 330, 12, {{270, 495, 0}, {180, 495, 0}}, {{90, 495, 0}, {0, 495, 0}});
 }
 AHyperstorageTankSilo::AHyperstorageTankSilo()
 {
     mDisplayName = NSLOCTEXT("Hyperstorage", "TankSilo", "Hyperstorage Fluid Silo");
     mDescription = NSLOCTEXT("Hyperstorage", "TankSiloInfo", "Holds 50,000 m³ of any fluid. Two pipes in, three out, each with a rule of its own.");
+    StackHeight = 2500;
     Shape(TEXT("Silo"), FVector(1600, 1600, 2430), 50000, 345, 20, {{270, 795, -270}, {270, 795, 270}}, {{90, 795, -270}, {90, 795, 270}, {0, 795, 0}});
 }
 AHyperstorageTankMulti::AHyperstorageTankMulti()
 {
     mDisplayName = NSLOCTEXT("Hyperstorage", "TankMulti", "Hyperstorage Multi Tank");
     mDescription = NSLOCTEXT("Hyperstorage", "TankMultiInfo", "Four numbered tanks on one base. Each holds 1,250 m³ of a fluid of its own, with one pipe in and one out.");
+    StackHeight = 1300;
     Shape(TEXT("Multi"), FVector(1200, 1200, 1220), 1250, 330, 12, {{270, 595, -272, 0}, {270, 595, 272, 1}, {90, 595, -272, 2}, {90, 595, 272, 3}},
           {{180, 595, 272, 0}, {0, 595, -272, 1}, {0, 595, 272, 2}, {180, 595, -272, 3}}, 4);
 }
@@ -282,6 +287,47 @@ void AHyperstorageTank::BeginPlay()
     Super::BeginPlay();
     ShowLevels();
     ShowRules();
+    if (StackHeight > 0) // as the item Silo
+        GetWorldTimerManager().SetTimer(FrameTimer, this, &AHyperstorageTank::ShowFrame, .5f, true, FMath::FRandRange(.05f, .5f));
+}
+
+void AHyperstorageTank::ShowFrame()
+{
+    HyperstorageParts::ShowFrame(*this, Frame, StackHeight, GetClass(), Model + TEXT("Frame"));
+}
+
+const AHyperstorageTank *AHyperstorageTankHologram::Below(const FHitResult &Hit) const
+{
+    const auto *Tank = Cast<AHyperstorageTank>(Hit.GetActor());
+    return Tank && Tank->GetClass() == mBuildClass && Tank->GetStackHeight() > 0 ? Tank : nullptr;
+}
+
+bool AHyperstorageTankHologram::IsValidHitResult(const FHitResult &Hit) const
+{
+    return Below(Hit) || Super::IsValidHitResult(Hit);
+}
+
+bool AHyperstorageTankHologram::TrySnapToActor(const FHitResult &Hit)
+{
+    const AHyperstorageTank *Tank = Below(Hit);
+    bOnTank = Tank != nullptr;
+    if (!Tank)
+        return Super::TrySnapToActor(Hit);
+    // In quarter turns, whatever it was turned to on the ground.
+    const double Turn = FMath::GridSnap(ApplyScrollRotationTo(0), 90.f);
+    SetActorLocationAndRotation(Tank->GetActorLocation() + FVector(0, 0, Tank->GetStackHeight()), FRotator(0, Tank->GetActorRotation().Yaw + Turn, 0));
+    return true;
+}
+
+void AHyperstorageTankHologram::CheckValidFloor()
+{
+    // From where it stands, not from bOnTank: a server that checks it was sent the place only.
+    FHitResult Hit;
+    const FVector At = GetActorLocation();
+    GetWorld()->LineTraceSingleByChannel(Hit, At, At - FVector(0, 0, GetDefault<AHyperstorageTank>(mBuildClass)->GetStackHeight()), ECC_Visibility, FCollisionQueryParams(SCENE_QUERY_STAT(HyperstorageFloor), false, this));
+    const AHyperstorageTank *Tank = Below(Hit);
+    if (!Tank || !(Tank->GetActorLocation() + FVector(0, 0, Tank->GetStackHeight())).Equals(At, 5))
+        Super::CheckValidFloor();
 }
 
 void AHyperstorageTank::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const

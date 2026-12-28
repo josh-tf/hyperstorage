@@ -149,7 +149,7 @@ def ui_icon(name):
     save(icon)
 
 
-for name in (n for n in built["models"] if not n.endswith(("Gauge", "Band", "Ring")) and not n.startswith("Port")):
+for name in (n for n in built["models"] if not n.endswith(("Gauge", "Band", "Ring", "Frame")) and not n.startswith("Port")):
     for size in (256, 512):
         ui_icon("Hyperstorage%s_%d" % (name, size))
 

@@ -22,5 +22,8 @@ const pages = {
   // The support frame a Silo shows under what is stacked on it. The widths make the lower Silos equal.
   'stacking.png': lineup(ink, [['silo', 'On its own', 'No frame needed', 190], ['onvault', 'Under a Vault', 'Support frame appears', 207.5], ['onsilo', 'Under a Silo', 'Support frame appears', 200]]
     .map(([n, name, note, width]) => [render(n), name, note, {width}]), {columns: 3, picture: 520}),
+  // Not to one scale, or the Small Tank could not be seen: tanks.py's "stacked".
+  'stacking-tanks.png': lineup(ink, [['small', 'Small Tank', 130], ['large', 'Large Tank', 170], ['silo', 'Fluid Silo', 215], ['multi', 'Multi Tank', 190]]
+    .map(([n, name, width]) => [render('stacked' + n), name, [], {width, cell: Math.max(150, width - 4)}]), {columns: 4, picture: 600}),
 };
 await draw(only ? {[only]: pages[only]} : pages);
