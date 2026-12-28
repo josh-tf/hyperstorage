@@ -94,3 +94,15 @@ void UHyperstorageRemoteCallObject::Server_SetRules_Implementation(AHyperstorage
     if (Box)
         Box->SetRules(Rules);
 }
+
+void UHyperstorageRemoteCallObject::Server_SetTankRules_Implementation(AHyperstorageTank *Tank, const FHyperstorageTankRules &Rules)
+{
+    if (Tank)
+        Tank->SetRules(Rules);
+}
+
+void UHyperstorageRemoteCallObject::Server_EmptyTank_Implementation(AHyperstorageTank *Tank, int32 Room, bool bPipes)
+{
+    if (Tank)
+        Tank->Empty(Room, bPipes);
+}

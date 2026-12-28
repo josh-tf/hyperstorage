@@ -8,7 +8,7 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 
 ## Get started
 
-1. Build a container. They are beside the game's Industrial Storage Container in the build menu, unlocked from the start.
+1. Build a container. They are beside the game's Industrial Storage Container in the build menu, unlocked from the start. Prefer them in one place? Pause menu > **Mods** > **Hyperstorage** > **Show in the Hyper build menu tab** moves them to their own **Hyper** tab, shared with the other Hyper mods when installed.
 2. Connect belts as usual. Without rules it works as the game's do.
 3. Use the container (the interact key) and press **Rules**.
 

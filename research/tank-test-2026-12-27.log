@@ -1,0 +1,252 @@
+ok 0
+ok 0
+TANKTEST pass plain: level 0.0% to 0.0%
+TANKTEST pass plain: port 0 in 300 a minute, far end 300, expected 300; pipe 50% full, box 3%, starts 0, network 2 Desc_Water_C
+TANKTEST pass plain: port 1 out 300 a minute, far end 300, expected 300; pipe 50% full, box 48%, starts 0, network 3 Desc_Water_C
+TANKTEST pass plain, full speed: level 18.1% to 18.1%
+TANKTEST pass plain, full speed: port 0 in 600 a minute, far end 600, expected 600; pipe 100% full, box 7%, starts 0, network 6 Desc_Water_C
+TANKTEST pass plain, full speed: port 1 out 600 a minute, far end 600, expected 600; pipe 100% full, box 116%, starts 0, network 7 Desc_Water_C
+TANKTEST pass overflow at 95%: level 95.0% to 95.0%
+TANKTEST pass overflow at 95%: port 0 in 600 a minute, far end 600, expected 600; pipe 100% full, box 7%, starts 0, network 11 Desc_Water_C
+TANKTEST pass overflow at 95%: port 1 out 300 a minute, far end 300, expected 300; pipe 140% full, box 137%, starts 0, network 12 Desc_Water_C
+TANKTEST pass overflow at 95%: port 2 out 300 a minute, far end 300, expected 300; pipe 50% full, box 48%, starts 0, network 13 Desc_Water_C
+TANKTEST pass overflow at 95%, main takes all: level 0.0% to 0.0%
+TANKTEST pass overflow at 95%, main takes all: port 0 in 300 a minute, far end 300, expected 300; pipe 50% full, box 3%, starts 0, network 17 Desc_Water_C
+TANKTEST pass overflow at 95%, main takes all: port 1 out 300 a minute, far end 300, expected 300; pipe 50% full, box 48%, starts 0, network 18 Desc_Water_C
+TANKTEST pass overflow at 95%, main takes all: port 2 out 0 a minute, far end 0, expected 0; pipe 0% full, box 0%, starts 0, network 19 Desc_Water_C
+TANKTEST pass reserve: second output above 50%: level 50.0% to 50.0%
+TANKTEST pass reserve: second output above 50%: port 0 in 420 a minute, far end 420, expected 420; pipe 70% full, box 5%, starts 0, network 23 Desc_Water_C
+TANKTEST pass reserve: second output above 50%: port 1 out 300 a minute, far end 300, expected 300; pipe 140% full, box 137%, starts 0, network 24 Desc_Water_C
+TANKTEST pass reserve: second output above 50%: port 2 out 120 a minute, far end 120, expected 120; pipe 20% full, box 19%, starts 0, network 25 Desc_Water_C
+TANKTEST pass byproduct first, fresh below 30%: level 29.9% to 29.9%
+TANKTEST pass byproduct first, fresh below 30%: port 0 in 180 a minute, far end 180, expected 180; pipe 30% full, box 2%, starts 0, network 29 Desc_Water_C
+TANKTEST pass byproduct first, fresh below 30%: port 1 in 240 a minute, far end 240, expected 240; pipe 140% full, box 134%, starts 0, network 30 Desc_Water_C
+TANKTEST pass byproduct first, fresh below 30%: port 2 out 420 a minute, far end 420, expected 420; pipe 140% full, box 135%, starts 0, network 31 Desc_Water_C
+TANKTEST pass byproduct is enough, no fresh: level 99.8% to 100.0%
+TANKTEST pass byproduct is enough, no fresh: port 0 in 300 a minute, far end 300, expected 300; pipe 140% full, box 140%, starts 0, network 35 Desc_Water_C
+TANKTEST pass byproduct is enough, no fresh: port 1 in 0 a minute, far end 0, expected 0; pipe 139% full, box 113%, starts 0, network 36 Desc_Water_C
+TANKTEST pass byproduct is enough, no fresh: port 2 out 300 a minute, far end 300, expected 300; pipe 140% full, box 137%, starts 0, network 37 Desc_Water_C
+TANKTEST pass batches: from 80% to 20%: level 20.0% to 79.9%
+TANKTEST pass batches: from 80% to 20%: port 0 in 300 a minute, far end 300, expected 300; pipe 50% full, box 3%, starts 0, network 40 Desc_Water_C
+TANKTEST pass batches: from 80% to 20%: port 1 out 300 a minute, far end 300, expected -60; pipe 4% full, box 3%, starts 2, network 41 Desc_Water_C
+TANKTEST pass input off: level 50.0% to 50.0%
+TANKTEST pass input off: port 0 in 0 a minute, far end 0, expected 0; pipe 140% full, box 120%, starts 0, network 44 Desc_Water_C
+TANKTEST pass input off: port 1 out 0 a minute, far end 0, expected 0; pipe 0% full, box 0%, starts 0, network 45 Desc_Water_C
+TANKTEST pass two fluids in one tank: level 0.0% to 0.0%
+TANKTEST pass two fluids in one tank: port 0 in 300 a minute, far end 300, expected 300; pipe 50% full, box 3%, starts 0, network 50 Desc_Water_C
+TANKTEST pass two fluids in one tank: port 1 out 300 a minute, far end 300, expected 300; pipe 50% full, box 48%, starts 0, network 51 Desc_Water_C
+TANKTEST pass two fluids in one tank: port 2 in 180 a minute, far end 180, expected 180; pipe 30% full, box 2%, starts 0, network 52 Desc_LiquidOil_C
+TANKTEST pass two fluids in one tank: port 3 out 180 a minute, far end 180, expected 180; pipe 30% full, box 29%, starts 0, network 53 Desc_LiquidOil_C
+TANKTEST pass wrong fluid refused: level 50.0% to 50.0%
+TANKTEST pass wrong fluid refused: port 0 in 0 a minute, far end 0, expected 0; pipe 140% full, box 120%, starts 0, network 56 Desc_LiquidOil_C
+TANKTEST pass wrong fluid refused: port 1 out 0 a minute, far end 0, expected 0; pipe 0% full, box 0%, starts 0, network 57 Desc_Water_C
+TANKTEST pass wrong fluid refused, empty and locked: level 0.0% to 0.0%
+TANKTEST pass wrong fluid refused, empty and locked: port 0 in 0 a minute, far end 0, expected 0; pipe 140% full, box 120%, starts 0, network 60 Desc_LiquidOil_C
+TANKTEST pass wrong fluid refused, empty and locked: port 1 out 0 a minute, far end 0, expected 0; pipe 0% full, box 0%, starts 0, network 61 Desc_Water_C
+TANKTEST pass gas: overflow at 95%: level 95.0% to 95.0%
+TANKTEST pass gas: overflow at 95%: port 0 in 600 a minute, far end 600, expected 600; pipe 100% full, box 7%, starts 0, network 65 Desc_NitrogenGas_C
+TANKTEST pass gas: overflow at 95%: port 1 out 300 a minute, far end 300, expected 300; pipe 140% full, box 137%, starts 0, network 66 Desc_NitrogenGas_C
+TANKTEST pass gas: overflow at 95%: port 2 out 300 a minute, far end 300, expected 300; pipe 50% full, box 48%, starts 0, network 67 Desc_NitrogenGas_C
+TANKTEST pass 60,000 a minute: level 8.1% to 8.1%
+TANKTEST pass 60,000 a minute: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 33%, starts 0, network 70 Desc_Water_C
+TANKTEST pass 60,000 a minute: port 1 out 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 107%, starts 0, network 71 Desc_Water_C
+TANKTEST pass 60,000 a minute, overflow: level 95.0% to 95.0%
+TANKTEST pass 60,000 a minute, overflow: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 33%, starts 0, network 75 Desc_Water_C
+TANKTEST FAIL 60,000 a minute, overflow: port 1 out 15577 a minute, far end 15565, expected 18000; pipe 140% full, box 140%, starts 0, network 76 Desc_Water_C
+TANKTEST FAIL 60,000 a minute, overflow: port 2 out 44423 a minute, far end 44464, expected 42000; pipe 61% full, box 48%, starts 0, network 77 Desc_Water_C
+TANKTEST pass 60,000, main backs up, no overflow: level 93.6% to 100.0%
+TANKTEST FAIL 60,000, main backs up, no overflow: port 0 in 15704 a minute, far end 16163, expected 18000; pipe 87% full, box 45%, starts 0, network 80 Desc_Water_C
+TANKTEST FAIL 60,000, main backs up, no overflow: port 1 out 15577 a minute, far end 15565, expected 18000; pipe 140% full, box 140%, starts 0, network 81 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, 4 pieces: level 90.1% to 100.0%
+TANKTEST FAIL 60,000, overflow, 4 pieces: port 0 in 50841 a minute, far end 50824, expected 60000; pipe 100% full, box 112%, starts 0, network 95 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, 4 pieces: port 1 out 9481 a minute, far end 9469, expected 18000; pipe 140% full, box 140%, starts 0, network 97 Desc_Water_C
+TANKTEST pass 60,000, overflow, 4 pieces: port 2 out 41440 a minute, far end 41426, expected 42000; pipe 95% full, box 107%, starts 0, network 99 Desc_Water_C
+TANKTEST pass 60,000, overflow, holds 50,000: level 95.0% to 95.0%
+TANKTEST pass 60,000, overflow, holds 50,000: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 33%, starts 0, network 103 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, holds 50,000: port 1 out 15577 a minute, far end 15565, expected 18000; pipe 140% full, box 140%, starts 0, network 104 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, holds 50,000: port 2 out 44423 a minute, far end 44463, expected 42000; pipe 61% full, box 48%, starts 0, network 105 Desc_Water_C
+TANKTEST pass 60,000, overflow, 4x port boxes: level 95.0% to 95.0%
+TANKTEST pass 60,000, overflow, 4x port boxes: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 20%, starts 0, network 109 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, 4x port boxes: port 1 out 15606 a minute, far end 15633, expected 18000; pipe 98% full, box 133%, starts 0, network 110 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, 4x port boxes: port 2 out 44394 a minute, far end 44379, expected 42000; pipe 80% full, box 82%, starts 0, network 111 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, no head: level 86.7% to 100.0%
+TANKTEST FAIL 60,000, overflow, no head: port 0 in 18263 a minute, far end 18104, expected 60000; pipe 100% full, box 33%, starts 0, network 115 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, no head: port 1 out 10001 a minute, far end 10124, expected 18000; pipe 27% full, box 140%, starts 0, network 116 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, no head: port 2 out 8550 a minute, far end 8308, expected 42000; pipe 99% full, box 95%, starts 0, network 117 Desc_Water_C
+TANKTEST pass 60,000, two outputs, no rules: level 0.0% to 0.1%
+TANKTEST pass 60,000, two outputs, no rules: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 33%, starts 0, network 121 Desc_Water_C
+TANKTEST FAIL 60,000, two outputs, no rules: port 1 out 15656 a minute, far end 15555, expected 18000; pipe 122% full, box 107%, starts 0, network 122 Desc_Water_C
+TANKTEST FAIL 60,000, two outputs, no rules: port 2 out 44344 a minute, far end 44451, expected 42000; pipe 77% full, box 25%, starts 0, network 123 Desc_Water_C
+TANKTEST pass 60,000, overflow, source 54,000: level 94.5% to 95.4%
+TANKTEST pass 60,000, overflow, source 54,000: port 0 in 54000 a minute, far end 54000, expected 54000; pipe 90% full, box 30%, starts 0, network 127 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, source 54,000: port 1 out 15577 a minute, far end 15565, expected 18000; pipe 140% full, box 140%, starts 0, network 128 Desc_Water_C
+TANKTEST FAIL 60,000, overflow, source 54,000: port 2 out 38423 a minute, far end 38473, expected 36000; pipe 50% full, box 40%, starts 0, network 129 Desc_Water_C
+TANKTEST FAIL 6,000, overflow: level 95.0% to 97.0%
+TANKTEST pass 6,000, overflow: port 0 in 6000 a minute, far end 6000, expected 6000; pipe 100% full, box 33%, starts 0, network 133 Desc_Water_C
+TANKTEST pass 6,000, overflow: port 1 out 1815 a minute, far end 1799, expected 1800; pipe 139% full, box 131%, starts 0, network 134 Desc_Water_C
+TANKTEST pass 6,000, overflow: port 2 out 4185 a minute, far end 4185, expected 4200; pipe 70% full, box 53%, starts 0, network 135 Desc_Water_C
+TANKTEST FAIL 15,000, overflow: level 95.0% to 97.4%
+TANKTEST pass 15,000, overflow: port 0 in 15000 a minute, far end 15000, expected 15000; pipe 100% full, box 94%, starts 0, network 139 Desc_Water_C
+TANKTEST pass 15,000, overflow: port 1 out 4372 a minute, far end 4382, expected 4500; pipe 113% full, box 107%, starts 0, network 140 Desc_Water_C
+TANKTEST pass 15,000, overflow: port 2 out 10636 a minute, far end 10654, expected 10500; pipe 81% full, box 42%, starts 0, network 141 Desc_Water_C
+TANKTEST pass 30,000, overflow: level 95.0% to 95.9%
+TANKTEST pass 30,000, overflow: port 0 in 30000 a minute, far end 30000, expected 30000; pipe 100% full, box 33%, starts 0, network 145 Desc_Water_C
+TANKTEST FAIL 30,000, overflow: port 1 out 8255 a minute, far end 8275, expected 9000; pipe 89% full, box 139%, starts 0, network 146 Desc_Water_C
+TANKTEST FAIL 30,000, overflow: port 2 out 21729 a minute, far end 21700, expected 21000; pipe 86% full, box 107%, starts 0, network 147 Desc_Water_C
+TANKTEST pass 5 m up: level 12.6% to 12.6%
+TANKTEST pass 5 m up: port 0 in 600 a minute, far end 600, expected 600; pipe 111% full, box 7%, starts 0, network 157 Desc_Water_C
+TANKTEST pass 5 m up: port 1 out 600 a minute, far end 600, expected 600; pipe 121% full, box 117%, starts 0, network 159 Desc_Water_C
+TANKTEST pass 8 m up: level 12.6% to 12.6%
+TANKTEST pass 8 m up: port 0 in 600 a minute, far end 600, expected 600; pipe 111% full, box 7%, starts 0, network 169 Desc_Water_C
+TANKTEST pass 8 m up: port 1 out 600 a minute, far end 600, expected 600; pipe 123% full, box 117%, starts 0, network 171 Desc_Water_C
+TANKTEST pass 15 m up: level 22.2% to 22.2%
+TANKTEST pass 15 m up: port 0 in 600 a minute, far end 600, expected -60; pipe 111% full, box 7%, starts 0, network 181 Desc_Water_C
+TANKTEST pass 15 m up: port 1 out 600 a minute, far end 600, expected -60; pipe 138% full, box 133%, starts 0, network 183 Desc_Water_C
+TANKTEST pass 25 m up: level 100.0% to 100.0%
+TANKTEST pass 25 m up: port 0 in 0 a minute, far end 0, expected -60; pipe 140% full, box 140%, starts 0, network 193 Desc_Water_C
+TANKTEST pass 25 m up: port 1 out 0 a minute, far end 0, expected -60; pipe 140% full, box 140%, starts 0, network 195 Desc_Water_C
+TANKTEST pass 60,000, 8 m up: level 56.7% to 56.7%
+TANKTEST pass 60,000, 8 m up: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 109% full, box 33%, starts 0, network 205 Desc_Water_C
+TANKTEST pass 60,000, 8 m up: port 1 out 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 107%, starts 0, network 207 Desc_Water_C
+TANKTEST done: 85 passed, 23 failed
+loaded rig 0: stored 0.0 / 50.0 [Port0 network 2 Desc_Water_C box 0.00] [Port1 network 3 Desc_Water_C box 0.72]
+loaded rig 1: stored 32.2 / 50.0 [Port0 network 6 Desc_Water_C box 0.00] [Port1 network 7 Desc_Water_C box 7.00]
+loaded rig 2: stored 95.1 / 50.0 [Port0 network 11 Desc_Water_C box 0.00] [Port1 network 12 Desc_Water_C box 7.00] [Port2 network 13 Desc_Water_C box 7.00]
+loaded rig 3: stored 0.0 / 50.0 [Port0 network 17 Desc_Water_C box 0.00] [Port1 network 18 Desc_Water_C box 0.72] [Port2 network 19 Desc_Water_C box 0.00]
+loaded rig 4: stored 50.0 / 80.0 [Port0 network 23 Desc_Water_C box 0.00] [Port1 network 24 Desc_Water_C box 7.00] [Port2 network 25 Desc_Water_C box 6.52]
+loaded rig 5: stored 37.7 / 60.0 [Port0 network 29 Desc_Water_C box 0.00] [Port1 network 30 Desc_Water_C box 7.00] [Port2 network 31 Desc_Water_C box 7.00]
+loaded rig 6: stored 100.0 / 60.0 [Port0 network 35 Desc_Water_C box 6.78] [Port1 network 36 Desc_Water_C box 5.65] [Port2 network 37 Desc_Water_C box 7.00]
+loaded rig 7: stored 46.9 / 50.0 [Port0 network 40 Desc_Water_C box 0.00] [Port1 network 41 Desc_Water_C box 7.00]
+loaded rig 8: stored 50.0 / 50.0 [Port0 network 44 Desc_Water_C box 6.01] [Port1 network 45 Desc_Water_C box 0.00]
+loaded rig 9: stored 0.0 / 0.0 [Port0 network 50 Desc_Water_C box 0.00] [Port1 network 51 Desc_Water_C box 0.72] [Port2 network 52 Desc_LiquidOil_C box 0.00] [Port3 network 53 Desc_LiquidOil_C box 2.90]
+loaded rig 10: stored 50.0 / 50.0 [Port0 network 56 Desc_LiquidOil_C box 6.01] [Port1 network 57 Desc_Water_C box 0.00]
+loaded rig 11: stored 0.0 / 0.0 [Port0 network 60 Desc_LiquidOil_C box 6.01] [Port1 network 61 Desc_Water_C box 0.00]
+loaded rig 12: stored 95.0 / 50.0 [Port0 network 65 Desc_NitrogenGas_C box 0.00] [Port1 network 66 Desc_NitrogenGas_C box 7.00] [Port2 network 67 Desc_NitrogenGas_C box 6.26]
+loaded rig 13: stored 494.8 / 2500.0 [Port0 network 70 Desc_Water_C box 0.00] [Port1 network 71 Desc_Water_C box 140.00]
+loaded rig 14: stored 4801.1 / 2500.0 [Port0 network 75 Desc_Water_C box 0.00] [Port1 network 76 Desc_Water_C box 140.00] [Port2 network 77 Desc_Water_C box 140.00]
+loaded rig 15: stored 5000.0 / 2500.0 [Port0 network 80 Desc_Water_C box 140.00] [Port1 network 81 Desc_Water_C box 140.00]
+loaded rig 16: stored 5000.0 / 2500.0 [Port0 network 95 Desc_Water_C box 46.89] [Port1 network 97 Desc_Water_C box 140.00] [Port2 network 99 Desc_Water_C box 140.00]
+loaded rig 17: stored 47551.2 / 47000.0 [Port0 network 103 Desc_Water_C box 0.00] [Port1 network 104 Desc_Water_C box 140.00] [Port2 network 105 Desc_Water_C box 140.00]
+loaded rig 18: stored 4750.0 / 2500.0 [Port0 network 109 Desc_Water_C box 0.00] [Port1 network 110 Desc_Water_C box 560.00] [Port2 network 111 Desc_Water_C box 538.36]
+loaded rig 19: stored 4794.5 / 2500.0 [Port0 network 115 Desc_Water_C box 0.00] [Port1 network 116 Desc_Water_C box 140.00] [Port2 network 117 Desc_Water_C box 140.00]
+loaded rig 20: stored 76.4 / 2500.0 [Port0 network 121 Desc_Water_C box 0.00] [Port1 network 122 Desc_Water_C box 140.00] [Port2 network 123 Desc_Water_C box 140.00]
+loaded rig 21: stored 4796.9 / 2500.0 [Port0 network 127 Desc_Water_C box 0.00] [Port1 network 128 Desc_Water_C box 140.00] [Port2 network 129 Desc_Water_C box 140.00]
+loaded rig 22: stored 976.3 / 500.0 [Port0 network 133 Desc_Water_C box 0.00] [Port1 network 134 Desc_Water_C box 14.00] [Port2 network 135 Desc_Water_C box 14.00]
+loaded rig 23: stored 2468.1 / 1250.0 [Port0 network 139 Desc_Water_C box 0.00] [Port1 network 140 Desc_Water_C box 35.00] [Port2 network 141 Desc_Water_C box 35.00]
+loaded rig 24: stored 4828.8 / 2500.0 [Port0 network 145 Desc_Water_C box 0.00] [Port1 network 146 Desc_Water_C box 70.00] [Port2 network 147 Desc_Water_C box 70.00]
+loaded rig 25: stored 38.7 / 50.0 [Port0 network 157 Desc_Water_C box 0.00] [Port1 network 159 Desc_Water_C box 7.00]
+loaded rig 26: stored 40.5 / 50.0 [Port0 network 169 Desc_Water_C box 0.00] [Port1 network 171 Desc_Water_C box 7.00]
+loaded rig 27: stored 53.8 / 50.0 [Port0 network 181 Desc_Water_C box 0.00] [Port1 network 183 Desc_Water_C box 7.00]
+loaded rig 28: stored 100.0 / 50.0 [Port0 network 193 Desc_Water_C box 7.00] [Port1 network 195 Desc_Water_C box 7.00]
+loaded rig 29: stored 2924.1 / 2500.0 [Port0 network 205 Desc_Water_C box 0.00] [Port1 network 207 Desc_Water_C box 140.00]
+TANKTEST loaded pass plain: level 0.0% to 0.0%
+TANKTEST loaded pass plain: port 0 in 300 a minute, far end 300, expected 300; pipe 50% full, box 0%, starts 0, network 2 Desc_Water_C
+TANKTEST loaded pass plain: port 1 out 300 a minute, far end 300, expected 300; pipe 50% full, box 51%, starts 0, network 3 Desc_Water_C
+TANKTEST loaded pass plain, full speed: level 8.3% to 8.3%
+TANKTEST loaded pass plain, full speed: port 0 in 600 a minute, far end 600, expected 600; pipe 100% full, box 0%, starts 0, network 6 Desc_Water_C
+TANKTEST loaded pass plain, full speed: port 1 out 600 a minute, far end 600, expected 600; pipe 117% full, box 140%, starts 0, network 7 Desc_Water_C
+TANKTEST loaded pass overflow at 95%: level 95.0% to 95.0%
+TANKTEST loaded pass overflow at 95%: port 0 in 600 a minute, far end 600, expected 600; pipe 100% full, box 0%, starts 0, network 11 Desc_Water_C
+TANKTEST loaded pass overflow at 95%: port 1 out 300 a minute, far end 300, expected 300; pipe 140% full, box 140%, starts 0, network 12 Desc_Water_C
+TANKTEST loaded pass overflow at 95%: port 2 out 300 a minute, far end 300, expected 300; pipe 50% full, box 51%, starts 0, network 13 Desc_Water_C
+TANKTEST loaded pass overflow at 95%, main takes all: level 0.0% to 0.0%
+TANKTEST loaded pass overflow at 95%, main takes all: port 0 in 300 a minute, far end 300, expected 300; pipe 50% full, box 0%, starts 0, network 17 Desc_Water_C
+TANKTEST loaded pass overflow at 95%, main takes all: port 1 out 300 a minute, far end 300, expected 300; pipe 50% full, box 51%, starts 0, network 18 Desc_Water_C
+TANKTEST loaded pass overflow at 95%, main takes all: port 2 out 0 a minute, far end 0, expected 0; pipe 0% full, box 0%, starts 0, network 19 Desc_Water_C
+TANKTEST loaded pass reserve: second output above 50%: level 50.0% to 50.0%
+TANKTEST loaded pass reserve: second output above 50%: port 0 in 420 a minute, far end 420, expected 420; pipe 70% full, box 0%, starts 0, network 23 Desc_Water_C
+TANKTEST loaded pass reserve: second output above 50%: port 1 out 300 a minute, far end 300, expected 300; pipe 140% full, box 140%, starts 0, network 24 Desc_Water_C
+TANKTEST loaded pass reserve: second output above 50%: port 2 out 120 a minute, far end 120, expected 120; pipe 20% full, box 21%, starts 0, network 25 Desc_Water_C
+TANKTEST loaded pass byproduct first, fresh below 30%: level 29.8% to 30.0%
+TANKTEST loaded pass byproduct first, fresh below 30%: port 0 in 180 a minute, far end 180, expected 180; pipe 30% full, box 0%, starts 0, network 29 Desc_Water_C
+TANKTEST loaded pass byproduct first, fresh below 30%: port 1 in 240 a minute, far end 240, expected 240; pipe 140% full, box 137%, starts 0, network 30 Desc_Water_C
+TANKTEST loaded pass byproduct first, fresh below 30%: port 2 out 420 a minute, far end 420, expected 420; pipe 140% full, box 140%, starts 0, network 31 Desc_Water_C
+TANKTEST loaded pass byproduct is enough, no fresh: level 99.8% to 100.0%
+TANKTEST loaded pass byproduct is enough, no fresh: port 0 in 300 a minute, far end 300, expected 300; pipe 140% full, box 137%, starts 0, network 35 Desc_Water_C
+TANKTEST loaded pass byproduct is enough, no fresh: port 1 in 0 a minute, far end 0, expected 0; pipe 139% full, box 116%, starts 0, network 36 Desc_Water_C
+TANKTEST loaded pass byproduct is enough, no fresh: port 2 out 300 a minute, far end 300, expected 300; pipe 140% full, box 140%, starts 0, network 37 Desc_Water_C
+TANKTEST loaded pass batches: from 80% to 20%: level 19.9% to 80.0%
+TANKTEST loaded pass batches: from 80% to 20%: port 0 in 300 a minute, far end 300, expected 300; pipe 50% full, box 0%, starts 0, network 40 Desc_Water_C
+TANKTEST loaded pass batches: from 80% to 20%: port 1 out 300 a minute, far end 300, expected -60; pipe 24% full, box 104%, starts 2, network 41 Desc_Water_C
+TANKTEST loaded pass input off: level 50.0% to 50.0%
+TANKTEST loaded pass input off: port 0 in 0 a minute, far end 0, expected 0; pipe 139% full, box 122%, starts 0, network 44 Desc_Water_C
+TANKTEST loaded pass input off: port 1 out 0 a minute, far end 0, expected 0; pipe 0% full, box 0%, starts 0, network 45 Desc_Water_C
+TANKTEST loaded pass two fluids in one tank: level 0.0% to 0.0%
+TANKTEST loaded pass two fluids in one tank: port 0 in 300 a minute, far end 300, expected 300; pipe 50% full, box 0%, starts 0, network 50 Desc_Water_C
+TANKTEST loaded pass two fluids in one tank: port 1 out 300 a minute, far end 300, expected 300; pipe 50% full, box 51%, starts 0, network 51 Desc_Water_C
+TANKTEST loaded pass two fluids in one tank: port 2 in 180 a minute, far end 180, expected 180; pipe 30% full, box 0%, starts 0, network 52 Desc_LiquidOil_C
+TANKTEST loaded pass two fluids in one tank: port 3 out 180 a minute, far end 180, expected 180; pipe 30% full, box 31%, starts 0, network 53 Desc_LiquidOil_C
+TANKTEST loaded pass wrong fluid refused: level 50.0% to 50.0%
+TANKTEST loaded pass wrong fluid refused: port 0 in 0 a minute, far end 0, expected 0; pipe 139% full, box 122%, starts 0, network 56 Desc_LiquidOil_C
+TANKTEST loaded pass wrong fluid refused: port 1 out 0 a minute, far end 0, expected 0; pipe 0% full, box 0%, starts 0, network 57 Desc_Water_C
+TANKTEST loaded pass wrong fluid refused, empty and locked: level 0.0% to 0.0%
+TANKTEST loaded pass wrong fluid refused, empty and locked: port 0 in 0 a minute, far end 0, expected 0; pipe 139% full, box 122%, starts 0, network 60 Desc_LiquidOil_C
+TANKTEST loaded pass wrong fluid refused, empty and locked: port 1 out 0 a minute, far end 0, expected 0; pipe 0% full, box 0%, starts 0, network 61 Desc_Water_C
+TANKTEST loaded pass gas: overflow at 95%: level 95.0% to 95.0%
+TANKTEST loaded pass gas: overflow at 95%: port 0 in 600 a minute, far end 600, expected 600; pipe 100% full, box 0%, starts 0, network 65 Desc_NitrogenGas_C
+TANKTEST loaded pass gas: overflow at 95%: port 1 out 300 a minute, far end 300, expected 300; pipe 140% full, box 140%, starts 0, network 66 Desc_NitrogenGas_C
+TANKTEST loaded pass gas: overflow at 95%: port 2 out 300 a minute, far end 300, expected 300; pipe 50% full, box 51%, starts 0, network 67 Desc_NitrogenGas_C
+TANKTEST loaded pass 60,000 a minute: level 0.0% to 0.0%
+TANKTEST loaded pass 60,000 a minute: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 0%, starts 0, network 70 Desc_Water_C
+TANKTEST loaded pass 60,000 a minute: port 1 out 60000 a minute, far end 59999, expected 60000; pipe 100% full, box 118%, starts 0, network 71 Desc_Water_C
+TANKTEST loaded pass 60,000 a minute, overflow: level 95.0% to 95.6%
+TANKTEST loaded pass 60,000 a minute, overflow: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 0%, starts 0, network 75 Desc_Water_C
+TANKTEST loaded FAIL 60,000 a minute, overflow: port 1 out 15522 a minute, far end 15543, expected 18000; pipe 135% full, box 140%, starts 0, network 76 Desc_Water_C
+TANKTEST loaded FAIL 60,000 a minute, overflow: port 2 out 44478 a minute, far end 44420, expected 42000; pipe 73% full, box 107%, starts 0, network 77 Desc_Water_C
+TANKTEST loaded pass 60,000, main backs up, no overflow: level 93.8% to 100.0%
+TANKTEST loaded FAIL 60,000, main backs up, no overflow: port 0 in 15417 a minute, far end 15248, expected 18000; pipe 106% full, box 0%, starts 0, network 80 Desc_Water_C
+TANKTEST loaded FAIL 60,000, main backs up, no overflow: port 1 out 15522 a minute, far end 15543, expected 18000; pipe 135% full, box 140%, starts 0, network 81 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, 4 pieces: level 95.0% to 100.0%
+TANKTEST loaded pass 60,000, overflow, 4 pieces: port 0 in 59958 a minute, far end 60000, expected 60000; pipe 102% full, box 106%, starts 0, network 95 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, 4 pieces: port 1 out 8943 a minute, far end 9059, expected 18000; pipe 140% full, box 140%, starts 0, network 97 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, 4 pieces: port 2 out 51024 a minute, far end 50680, expected 42000; pipe 94% full, box 140%, starts 0, network 99 Desc_Water_C
+TANKTEST loaded pass 60,000, overflow, holds 50,000: level 95.0% to 95.1%
+TANKTEST loaded pass 60,000, overflow, holds 50,000: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 0%, starts 0, network 103 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, holds 50,000: port 1 out 15522 a minute, far end 15543, expected 18000; pipe 135% full, box 140%, starts 0, network 104 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, holds 50,000: port 2 out 44478 a minute, far end 44419, expected 42000; pipe 73% full, box 107%, starts 0, network 105 Desc_Water_C
+TANKTEST loaded pass 60,000, overflow, 4x port boxes: level 95.0% to 95.0%
+TANKTEST loaded pass 60,000, overflow, 4x port boxes: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 0%, starts 0, network 109 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, 4x port boxes: port 1 out 15543 a minute, far end 15554, expected 18000; pipe 87% full, box 140%, starts 0, network 110 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, 4x port boxes: port 2 out 44457 a minute, far end 44451, expected 42000; pipe 77% full, box 89%, starts 0, network 111 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, no head: level 79.3% to 100.0%
+TANKTEST loaded FAIL 60,000, overflow, no head: port 0 in 21125 a minute, far end 21463, expected 60000; pipe 107% full, box 140%, starts 0, network 115 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, no head: port 1 out 10552 a minute, far end 10564, expected 18000; pipe 137% full, box 140%, starts 0, network 116 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, no head: port 2 out 9704 a minute, far end 9535, expected 42000; pipe 0% full, box 140%, starts 0, network 117 Desc_Water_C
+TANKTEST loaded pass 60,000, two outputs, no rules: level 0.0% to 0.0%
+TANKTEST loaded pass 60,000, two outputs, no rules: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 0%, starts 0, network 121 Desc_Water_C
+TANKTEST loaded FAIL 60,000, two outputs, no rules: port 1 out 15617 a minute, far end 15600, expected 18000; pipe 97% full, box 140%, starts 0, network 122 Desc_Water_C
+TANKTEST loaded FAIL 60,000, two outputs, no rules: port 2 out 44383 a minute, far end 44388, expected 42000; pipe 86% full, box 67%, starts 0, network 123 Desc_Water_C
+TANKTEST loaded pass 60,000, overflow, source 54,000: level 94.4% to 96.8%
+TANKTEST loaded pass 60,000, overflow, source 54,000: port 0 in 54000 a minute, far end 54000, expected 54000; pipe 90% full, box 0%, starts 0, network 127 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, source 54,000: port 1 out 15522 a minute, far end 15543, expected 18000; pipe 135% full, box 140%, starts 0, network 128 Desc_Water_C
+TANKTEST loaded FAIL 60,000, overflow, source 54,000: port 2 out 38478 a minute, far end 38420, expected 36000; pipe 63% full, box 95%, starts 0, network 129 Desc_Water_C
+TANKTEST loaded pass 6,000, overflow: level 95.0% to 96.0%
+TANKTEST loaded pass 6,000, overflow: port 0 in 6000 a minute, far end 6000, expected 6000; pipe 100% full, box 0%, starts 0, network 133 Desc_Water_C
+TANKTEST loaded pass 6,000, overflow: port 1 out 1800 a minute, far end 1800, expected 1800; pipe 139% full, box 140%, starts 0, network 134 Desc_Water_C
+TANKTEST loaded pass 6,000, overflow: port 2 out 4200 a minute, far end 4200, expected 4200; pipe 70% full, box 77%, starts 0, network 135 Desc_Water_C
+TANKTEST loaded FAIL 15,000, overflow: level 95.0% to 97.1%
+TANKTEST loaded pass 15,000, overflow: port 0 in 15000 a minute, far end 15000, expected 15000; pipe 103% full, box 0%, starts 0, network 139 Desc_Water_C
+TANKTEST loaded pass 15,000, overflow: port 1 out 4442 a minute, far end 4383, expected 4500; pipe 140% full, box 140%, starts 0, network 140 Desc_Water_C
+TANKTEST loaded pass 15,000, overflow: port 2 out 10558 a minute, far end 10607, expected 10500; pipe 40% full, box 114%, starts 0, network 141 Desc_Water_C
+TANKTEST loaded pass 30,000, overflow: level 95.0% to 95.3%
+TANKTEST loaded pass 30,000, overflow: port 0 in 30000 a minute, far end 30000, expected 30000; pipe 100% full, box 0%, starts 0, network 145 Desc_Water_C
+TANKTEST loaded FAIL 30,000, overflow: port 1 out 8332 a minute, far end 8240, expected 9000; pipe 140% full, box 140%, starts 0, network 146 Desc_Water_C
+TANKTEST loaded FAIL 30,000, overflow: port 2 out 21668 a minute, far end 21708, expected 21000; pipe 51% full, box 132%, starts 0, network 147 Desc_Water_C
+TANKTEST loaded pass 5 m up: level 15.0% to 15.0%
+TANKTEST loaded pass 5 m up: port 0 in 600 a minute, far end 600, expected 600; pipe 109% full, box 0%, starts 0, network 157 Desc_Water_C
+TANKTEST loaded pass 5 m up: port 1 out 600 a minute, far end 600, expected 600; pipe 101% full, box 140%, starts 0, network 159 Desc_Water_C
+TANKTEST loaded pass 8 m up: level 20.0% to 20.0%
+TANKTEST loaded pass 8 m up: port 0 in 600 a minute, far end 600, expected 600; pipe 109% full, box 0%, starts 0, network 169 Desc_Water_C
+TANKTEST loaded pass 8 m up: port 1 out 600 a minute, far end 600, expected 600; pipe 100% full, box 140%, starts 0, network 171 Desc_Water_C
+TANKTEST loaded pass 15 m up: level 100.0% to 100.0%
+TANKTEST loaded pass 15 m up: port 0 in 0 a minute, far end 0, expected -60; pipe 140% full, box 140%, starts 0, network 181 Desc_Water_C
+TANKTEST loaded pass 15 m up: port 1 out 0 a minute, far end 0, expected -60; pipe 140% full, box 140%, starts 0, network 183 Desc_Water_C
+TANKTEST loaded pass 25 m up: level 100.0% to 100.0%
+TANKTEST loaded pass 25 m up: port 0 in 0 a minute, far end 0, expected -60; pipe 140% full, box 140%, starts 0, network 193 Desc_Water_C
+TANKTEST loaded pass 25 m up: port 1 out 0 a minute, far end 0, expected -60; pipe 140% full, box 140%, starts 0, network 195 Desc_Water_C
+TANKTEST loaded pass 60,000, 8 m up: level 25.0% to 25.0%
+TANKTEST loaded pass 60,000, 8 m up: port 0 in 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 0%, starts 0, network 205 Desc_Water_C
+TANKTEST loaded pass 60,000, 8 m up: port 1 out 60000 a minute, far end 60000, expected 60000; pipe 100% full, box 140%, starts 0, network 207 Desc_Water_C
+TANKTEST loaded done: 86 passed, 22 failed
+
+[exited with code 0]

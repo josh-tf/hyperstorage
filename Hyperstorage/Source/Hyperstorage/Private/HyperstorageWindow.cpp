@@ -157,42 +157,70 @@ void UHyperstorageWindow::Start(const FHyperstorageRules &From)
     Show();
 }
 
+FText UHyperstorageWindow::Title() const
+{
+    const AHyperstorageContainer *Of = Box();
+    return Of ? FText::Format(LOCTEXT("RulesTitle", "{0}: rules"), Of->mDisplayName) : FText();
+}
+
+void UHyperstorageWindow::Reset()
+{
+    const AHyperstorageContainer *Of = Box();
+    Start(Of ? Of->GetRules() : FHyperstorageRules());
+}
+
+void UHyperstorageWindow::SaveDraft()
+{
+    if (AHyperstorageContainer *Of = Box())
+        Of->AskForRules(Draft, Player());
+}
+
+void UHyperstorageWindow::CopyDraft()
+{
+    // As shown, saved or not: the container copies its own rules, so it wears these for a moment.
+    if (AHyperstorageContainer *From = Box())
+    {
+        const TGuardValue<const FHyperstorageRules *> Wear(From->CopyInstead, &Draft);
+        CopyFactoryClipboard();
+    }
+}
+
+void UHyperstorageWindow::PasteDraft()
+{
+    if (AHyperstorageContainer *To = Box())
+    {
+        TFunction<void(const FHyperstorageRules &)> Into = [this](const FHyperstorageRules &Pasted) { Start(Pasted); };
+        const TGuardValue<TFunction<void(const FHyperstorageRules &)>> Take(To->PasteInstead, Into);
+        PasteFactoryClipboard();
+    }
+}
+
+TSharedRef<SWidget> UHyperstorageWindow::Other()
+{
+    return HyperstorageUi::Action(LOCTEXT("Contents", "Contents"), [this] {
+        AHyperstorageContainer *Of = Box();
+        AFGPlayerController *Who = Player();
+        Close();
+        if (Of && Who)
+            Of->GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(Of, [Of, Who = TWeakObjectPtr<AFGPlayerController>(Who)] {
+                if (auto *Character = Who.IsValid() ? Cast<AFGCharacterPlayer>(Who->GetPawn()) : nullptr)
+                    IFGUseableInterface::Execute_OnUse(Of, Character, FUseState());
+            }));
+    });
+}
+
 TSharedRef<SWidget> UHyperstorageWindow::RebuildWidget()
 {
     using namespace HyperstorageWindow;
-    const AHyperstorageContainer *Of = Box();
-    const auto TitleBar = Surface(SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(16, 0)[Line(Of ? FText::Format(LOCTEXT("RulesTitle", "{0}: rules"), Of->mDisplayName) : FText(), 18)] +
+    const auto TitleBar = Surface(SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(16, 0)[Line(Title(), 18)] +
                                       SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(54).HeightOverride(42)[Action(INVTEXT("×"), [this] { Close(); })]],
                                   TitleGrey, FMargin(0));
     const auto Footer = Surface(
         SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(140)[Action(LOCTEXT("Save", "Save"), [this] { Save(); }, [] { return true; })]] +
-            SHorizontalBox::Slot().AutoWidth().Padding(8, 0, 0, 0)[Action(LOCTEXT("Copy", "Copy"), [this] {
-                // As shown, saved or not: the container copies its own rules, so it wears these for a moment.
-                if (AHyperstorageContainer *From = Box())
-                {
-                    const TGuardValue<const FHyperstorageRules *> Wear(From->CopyInstead, &Draft);
-                    CopyFactoryClipboard();
-                }
-            })] +
-            SHorizontalBox::Slot().AutoWidth().Padding(8, 0, 0, 0)[Action(LOCTEXT("Paste", "Paste"), [this] {
-                if (AHyperstorageContainer *To = Box())
-                {
-                    TFunction<void(const FHyperstorageRules &)> Into = [this](const FHyperstorageRules &Pasted) { Start(Pasted); };
-                    const TGuardValue<TFunction<void(const FHyperstorageRules &)>> Take(To->PasteInstead, Into);
-                    PasteFactoryClipboard();
-                }
-            })] +
+            SHorizontalBox::Slot().AutoWidth().Padding(8, 0, 0, 0)[Action(LOCTEXT("Copy", "Copy"), [this] { CopyDraft(); })] +
+            SHorizontalBox::Slot().AutoWidth().Padding(8, 0, 0, 0)[Action(LOCTEXT("Paste", "Paste"), [this] { PasteDraft(); })] +
             SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(16, 0)[Line(FText::Format(LOCTEXT("Keys", "{0} or Esc closes without saving"), UseKey(GetOwningPlayer())), 12, FSlateColor(TextMuted))] +
-            SHorizontalBox::Slot().AutoWidth()[Action(LOCTEXT("Contents", "Contents"), [this] {
-                AHyperstorageContainer *Of = Box();
-                AFGPlayerController *Who = Player();
-                Close();
-                if (Of && Who)
-                    Of->GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(Of, [Of, Who = TWeakObjectPtr<AFGPlayerController>(Who)] {
-                        if (auto *Character = Who.IsValid() ? Cast<AFGCharacterPlayer>(Who->GetPawn()) : nullptr)
-                            IFGUseableInterface::Execute_OnUse(Of, Character, FUseState());
-                    }));
-            })] +
+            SHorizontalBox::Slot().AutoWidth()[Other()] +
             SHorizontalBox::Slot().AutoWidth().Padding(8, 0, 0, 0)[Action(LOCTEXT("Cancel", "Cancel"), [this] { Close(); })],
         PanelRaised, FMargin(14, 10));
     const auto Window = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[TitleBar] +
@@ -200,7 +228,7 @@ TSharedRef<SWidget> UHyperstorageWindow::RebuildWidget()
     // Shrunk to fit a small screen or a large interface scale.
     SAssignNew(ContentRoot, SBox)[SNew(SOverlay) + SOverlay::Slot()[Surface(SNullWidget::NullWidget, FLinearColor(0, 0, 0, .38f), FMargin(0))] +
                                   SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(24)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[SNew(SBox).WidthOverride(Wide)[Window]]]];
-    Start(Of ? Of->GetRules() : FHyperstorageRules());
+    Reset();
     return ContentRoot.ToSharedRef();
 }
 
@@ -433,8 +461,7 @@ void UHyperstorageWindow::NativeConstruct()
 
 FReply UHyperstorageWindow::Save()
 {
-    if (AHyperstorageContainer *Of = Box())
-        Of->AskForRules(Draft, Player());
+    SaveDraft();
     return Close();
 }
 
