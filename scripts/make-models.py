@@ -690,6 +690,11 @@ def arm_angle(x, y):
     return math.degrees(math.atan2(math.copysign(math.sin(math.radians(a)), y), math.copysign(math.cos(math.radians(a)), x)))
 
 
+def beam(a, b, wide, deep, cell="secondary", bevel=3):
+    a, b = Vector(a), Vector(b)
+    turned([box((0, 0, (b - a).length / 2), (deep, wide, (b - a).length), cell, bevel)], Matrix.Translation(a) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4())
+
+
 def silo_ring():
     """What a Silo wears under something stacked on it: a square ring as wide as its base, on eight arms from the tank's wall."""
     w, d, top = RING
@@ -697,10 +702,6 @@ def silo_ring():
 
     def outline(w, d, cut):
         return [(-w + cut, -d), (w - cut, -d), (w, -d + cut), (w, d - cut), (w - cut, d), (-w + cut, d), (-w, d - cut), (-w, -d + cut)]
-
-    def beam(a, b, wide, deep, cell="secondary", bevel=3):
-        a, b = Vector(a), Vector(b)
-        turned([box((0, 0, (b - a).length / 2), (deep, wide, (b - a).length), cell, bevel)], Matrix.Translation(a) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4())
 
     def round_tank(r, a, z):
         return Vector((r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z))

@@ -120,6 +120,14 @@ Four sets of rules to begin with. Each one replaces the rules in the window, and
 
 The game's Fluid Buffer holds 400 m³ and its Industrial one 2,400.
 
+### Stacking tanks
+
+![A Small Tank, Large Tank, Fluid Silo and Multi Tank, each on another of its kind with a support frame between them](docs/media/stacking-tanks.png)
+
+Build a Small Tank, Large Tank, Fluid Silo or Multi Tank on top of another of its kind, and the same support frame appears under it. Each tank keeps its own pipes and rules.
+
+### Tank rules
+
 Every pipe has its own rule. A port passes as much as the pipe on it, so faster pipes such as [Hyperpipes](https://github.com/josh-tf/hyperpipes) work at full speed.
 
 | Port | Choices |

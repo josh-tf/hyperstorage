@@ -173,29 +173,7 @@ void AHyperstorageSilo::BeginPlay()
 
 void AHyperstorageSilo::ShowRing()
 {
-    const FVector Top = GetActorLocation() + FVector(0, 0, mStackingHeight);
-    FHitResult Hit;
-    FCollisionQueryParams Not(SCENE_QUERY_STAT(HyperstorageSiloRing), false, this);
-    GetWorld()->LineTraceSingleByChannel(Hit, Top - FVector(0, 0, 20), Top + FVector(0, 0, 100), ECC_Visibility, Not);
-    const auto *On = Cast<AFGBuildableStorage>(Hit.GetActor());
-    const bool bStacked = On && On->GetActorLocation().Equals(Top, 5);
-    if (bStacked == (Ring != nullptr))
-        return;
-    if (!bStacked)
-    {
-        Ring->DestroyComponent();
-        Ring = nullptr;
-        return;
-    }
-    // Made when needed, as Hyperpipes' lights are: hiding a part does not take it out of the game's instances.
-    Ring = NewObject<UFGColoredInstanceMeshProxy>(this);
-    Ring->SetStaticMesh(HyperstorageParts::Mesh(TEXT("SiloRing")));
-    Ring->SetCollisionProfileName(TEXT("BlockAll"));
-    Ring->SetMobility(EComponentMobility::Static);
-    Ring->SetOptimizationCategory(EDistanceCullCategory::FGDCC_BuildingBig);
-    Ring->SetupAttachment(RootComponent);
-    Ring->RegisterComponent();
-    Ring->SetCustomizationData(GetCustomizationData_Native()); // the Silo's paint; later paint reaches it with the rest
+    HyperstorageParts::ShowFrame(*this, Ring, mStackingHeight, AFGBuildableStorage::StaticClass(), TEXT("SiloRing"));
 }
 
 void AHyperstorageContainer::BeginPlay()

@@ -22,7 +22,7 @@ spec.loader.exec_module(mm)
 import preview_scene  # noqa: E402
 from parts import *  # noqa: E402,F403
 
-meshes, turned, prism, cut, rod, stick, bolt = mm.meshes, mm.turned, mm.prism, mm.cut, mm.rod, mm.stick, mm.bolt
+meshes, turned, prism, cut, rod, stick, bolt, beam = mm.meshes, mm.turned, mm.prism, mm.cut, mm.rod, mm.stick, mm.bolt, mm.beam
 PIPE = 175  # how high pipes join
 UP = Vector((0, 0, 1))
 # The fluids' own colours in the game, those that are nearly black lifted as ColourOf in HyperstorageTank.cpp does.
@@ -953,6 +953,95 @@ def solid(name):
     return out
 
 
+# What a tank wears under another of its kind: half its base, that one's cut corner, the height the next stands at (HyperstorageTank.cpp too), how high and wide the
+# frame is, and the tank's wall, with where an arm starts on it and where it turns upright. The Multi Tank's stands on posts between its four.
+FRAMES = {"Small": (245, 108, 700, 44, 34, 214, 385, 505), "Large": (495, 198, 1300, 62, 66, 390, 790, 985),
+          "Silo": (795, 318, 2500, 84, 104, 655, 1690, 1960), "Multi": (595, 167, 1300, 66, 72, None, None, None)}
+ARMS = [i * 90 + s * 21 for i in range(4) for s in (-1, 1)]  # clear of the ribs, windows, pipes and ladder
+
+
+def arm(name):
+    """An arm's foot and knee, from the middle, and its width."""
+    h, _, _, _, wide, r, foot, knee = FRAMES[name]
+    return Vector((r + 6, 0, foot)), Vector(((h - wide / 2) / math.cos(math.radians(21)), 0, knee)), 62 * h / 795 + 6
+
+
+def frame(name):
+    """As the item Silo's ring, in the shape of the base that stands on it."""
+    h, c, top, high, wide, r, *_ = FRAMES[name]
+    low, k, side = top - high, h / 795, h - c
+
+    def octagon(inset, z0, z1, cell):
+        prism(cut(0, 0, 2 * (h - inset), 2 * (h - inset), c), z0, z1, cell, 2, 2.5, cut(0, 0, 2 * (h - wide), 2 * (h - wide), c - wide * .55))
+    octagon(8 * k + 2, low + 6, top - 6, "secondary")
+    octagon(0, low, low + 12, "steel")
+    octagon(0, top - 14, top - 4, "steel")
+
+    def edge():
+        z, face = (low + top - 2) / 2, high - 30
+        for s in (-1, 1):
+            box((h - 6 * k, s * side * .62, z), (12, side * .66, face), "primary", 2)
+            for d in (-.27, .27):
+                bolt((h + 1, s * side * .62 + d * side, z), (1, 0, 0), max(2.4, 4.5 * k))
+        stick("decal", "hazard", (h - 2 * k, 0, z), (1, 0, 0), (side * .5, face))
+        box((h - wide / 2 - 8, 0, top - 4), (wide * .8, 150 * k, 8), "rubber", 2)
+        # Across the corner, under the next one's feet.
+        m, out, z = .6 * h, h - wide * .6, low + high * .5
+        beam((out, 2 * m - out, z), (2 * m - out, out, z), 70 * k + 14, high * .62)
+        box((m, m, top - 6), (110 * k + 20, 110 * k + 20, 8), "rubber", 2)
+
+    def posts():
+        for s in (-46, 46):
+            box((h - 42, s, (66 + low) / 2), (48, 44, low - 66), "secondary", 4)
+            box((h - 42, s, 96), (70, 62, 60), "steel", 4)
+            box((h - 42, s, low - 24), (66, 60, 48), "steel", 4)
+            for z0, z1 in ((420, 640), (700, 920)):
+                box((h - 17, s, (z0 + z1) / 2), (6, 28, z1 - z0), "primary", 2)
+        for z in (380, 670, 960):
+            box((h - 42, 0, z), (40, 130, 34), "steel", 3)
+            box((h - 160, 0, z), (240, 40, 30), "steel", 3)
+
+    def bracket():
+        foot, knee, w = arm(name)
+        box((r + 10, 0, foot.z), (30 * k + 8, w * 1.7, w * 2.4), "steel", 4)
+        for q in (-1, 1):
+            for t in (-1, 1):
+                bolt((r + 25 * k + 14, t * w * .6, foot.z + q * w * .85), (1, 0, 0), max(2.4, 5 * k))
+        beam(foot, knee, w, w * .9, "secondary", 4)
+        beam(foot.lerp(knee, .28), foot.lerp(knee, .8), w + 5, w * .9 + 5, "primary")
+        box((knee.x, 0, (knee.z + low) / 2 - 6), (w * .82, w, low - knee.z + 24), "secondary", 4)
+        box((knee.x, 0, low - w * .28), (w * 1.05, w * 1.3, w * .5), "steel", 3)
+        box((knee.x, 0, knee.z), (w * 1.02, w * 1.2, w * .6), "steel", 3)
+    for i in range(4):
+        put(edge, i * 90)
+        if name == "Multi":
+            put(posts, i * 90)
+    if name != "Multi":
+        for a in ARMS:
+            put(bracket, a)
+
+
+def frame_boxes(name):
+    h, c, top, high, wide, *_ = FRAMES[name]
+    low, z, out = top - high, top - high / 2 - 2, []
+    tall, m, reach = high - 4, .6 * h, h - wide * .6
+    for a in range(0, 360, 90):
+        turn = lambda x, y, z: (*(Matrix.Rotation(math.radians(a), 3, "Z") @ Vector((x, y, z))),)
+        corner = h - c / 2 - wide / 2 / math.sqrt(2)
+        out += [(turn(h - wide / 2, 0, z), (wide, 2 * (h - c), tall), 0, a), (turn(corner, corner, z), (wide, c * math.sqrt(2), tall), 0, a + 45),
+                (turn(m, m, z), (high * .62, 2 * math.sqrt(2) * (reach - m), tall), 0, a + 45)]
+        if name == "Multi":
+            out += [(turn(h - 42, s, (66 + low) / 2), (48, 44, low - 66), 0, a) for s in (-46, 46)]
+    if name != "Multi":
+        foot, knee, w = arm(name)
+        way = knee - foot
+        for a in ARMS:
+            turn = Matrix.Rotation(math.radians(a), 3, "Z")
+            out += [((*(turn @ ((foot + knee) / 2)),), (w * .9, w, way.length), math.degrees(math.atan2(way.x, way.z)), a % 360),
+                    ((*(turn @ Vector((knee.x, 0, (knee.z + low) / 2))),), (w * .82, w, low - knee.z), 0, a % 360)]
+    return out
+
+
 def matte():
     """Handrails in the yellow of the game's sheet of signs: the factory sheet's yellow is a lamp, and glows."""
     (x0, y0, x1, y1), (u0, v0, u1, v1) = mm.CELLS["amber"], (.398, .467, .477, .546)
@@ -993,6 +1082,10 @@ def export_all():
         mm.write("Tank" + name + "Gauge", turned(bars, Matrix.Translation((0, 0, -GAUGES[name]))), table, boxes=[])
         if band:
             mm.write("Tank" + name + "Band", lit(band), table, boxes=[])
+    for name in FRAMES:
+        mm.clear()
+        frame(name)
+        mm.write("Tank" + name + "Frame", list(meshes()), table, boxes=frame_boxes(name))
     for name, out in (("PortPipeIn", False), ("PortPipeOut", True)):
         mm.clear()
         port(0, -120, 0, out)
@@ -1004,10 +1097,15 @@ def export_all():
     table_file.write_text(json.dumps(data, indent=1) + "\n")
 
 
-def icon(name):
-    """As the containers' icons, with the tank's fluid in its colour."""
+def icon(name, files=None, stacked=False):
+    """As the containers' icons, with the tank's fluid in its colour. Stacked: one on another, with the frame between."""
     def model(_):
         BUILD[name]()
+        if stacked:
+            low = meshes()
+            BUILD[name]()
+            turned(meshes() - low, Matrix.Translation((0, 0, FRAMES[name][2])))
+            frame(name)
         matte()
         for o in meshes():
             if o.get("paint") is not None or o.get("fluid") is not None:
@@ -1017,7 +1115,7 @@ def icon(name):
         return meshes()
     plain, preview_scene.material = preview_scene.material, lambda used: None if used.startswith(("paint", "fluid")) else plain(used)
     mm.model = model
-    mm.icon(name, {size: "assets/icons/T_HyperstorageTank%s_%d.png" % (name, size) for size in (512, 256)})
+    mm.icon(name, files or {size: "assets/icons/T_HyperstorageTank%s_%d.png" % (name, size) for size in (512, 256)})
     preview_scene.material = plain
 
 
@@ -1029,6 +1127,11 @@ def main():
         for name in args[1:] or BUILD:
             mm.clear()
             icon(name)
+        return
+    if args[0] == "stacked":  # for stacking-tanks.png
+        for name in args[1:] or FRAMES:
+            mm.clear()
+            icon(name, {1100: "docs/media/render-stacked%s.png" % name.lower()}, True)
         return
     folder, width, samples, *names = args
     mm.clear()

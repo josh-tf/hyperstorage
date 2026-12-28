@@ -3,6 +3,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "CoreMinimal.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "FGColoredInstanceMeshProxy.h"
+#include "Buildables/FGBuildable.h"
 #include "Hyperstorage.h"
 #include "Materials/MaterialInterface.h"
 #include "UObject/StrongObjectPtr.h"
@@ -41,5 +44,33 @@ inline void Light(UStaticMeshComponent *Part, USceneComponent *Root, const FStri
     if (Colour)
         if (UMaterialInterface *Material = HyperstorageParts::Colour(Colour))
             Part->SetMaterial(0, Material);
+}
+
+/** Under a building of this kind that stands Up cm above it, a building wears Model, its support frame; alone it takes it off. Each machine sees to its own. */
+inline void ShowFrame(AFGBuildable &Under, TObjectPtr<UFGColoredInstanceMeshProxy> &Frame, double Up, const UClass *Kind, const FString &Model)
+{
+    const FVector Top = Under.GetActorLocation() + FVector(0, 0, Up);
+    FHitResult Hit;
+    FCollisionQueryParams Not(SCENE_QUERY_STAT(HyperstorageFrame), false, &Under);
+    Under.GetWorld()->LineTraceSingleByChannel(Hit, Top - FVector(0, 0, 20), Top + FVector(0, 0, 100), ECC_Visibility, Not);
+    const AActor *On = Hit.GetActor();
+    const bool bStacked = On && On->IsA(Kind) && On->GetActorLocation().Equals(Top, 5);
+    if (bStacked == (Frame != nullptr))
+        return;
+    if (!bStacked)
+    {
+        Frame->DestroyComponent();
+        Frame = nullptr;
+        return;
+    }
+    // Made when needed, as Hyperpipes' lights are: hiding a part does not take it out of the game's instances.
+    Frame = NewObject<UFGColoredInstanceMeshProxy>(&Under);
+    Frame->SetStaticMesh(Mesh(Model));
+    Frame->SetCollisionProfileName(TEXT("BlockAll"));
+    Frame->SetMobility(EComponentMobility::Static);
+    Frame->SetOptimizationCategory(EDistanceCullCategory::FGDCC_BuildingBig);
+    Frame->SetupAttachment(Under.GetRootComponent());
+    Frame->RegisterComponent();
+    Frame->SetCustomizationData(Under.GetCustomizationData_Native()); // the building's paint; later paint reaches it with the rest
 }
 } // namespace HyperstorageParts

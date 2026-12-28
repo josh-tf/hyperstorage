@@ -67,6 +67,8 @@ The game's Storage Container holds 24 stacks and its Industrial one 48. Every si
 | Water Tower | 12 x 12 x 24 | 1 / 3 | 10,000 m³ | Water | 40 m |
 | Gas Tank | 12 x 12 x 14 | 1 / 3 | 10,000 m³ | Nitrogen Gas | 10 m |
 
+Build a Small Tank, Large Tank, Fluid Silo or Multi Tank on top of another of its kind, and a support frame appears under it. Each tank keeps its own pipes and rules.
+
 | Port | Choices |
 | --- | --- |
 | Input | **Always**, **Up to a level** or **Off** |

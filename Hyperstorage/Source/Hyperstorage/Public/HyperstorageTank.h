@@ -5,6 +5,7 @@
 #include "FGFluidIntegrantInterface.h"
 #include "FGPipeConnectionComponent.h"
 #include "HAL/CriticalSection.h"
+#include "Hologram/FGFactoryHologram.h"
 #include "Resources/FGItemDescriptor.h"
 #include "HyperstorageTank.generated.h"
 
@@ -164,12 +165,16 @@ class HYPERSTORAGE_API AHyperstorageTank : public AFGBuildableFactory
     bool Takes(int32 Room, TSubclassOf<UFGItemDescriptor> Fluid) const;
     /** The fluids it is made for, or none for any. */
     const TArray<TSubclassOf<UFGItemDescriptor>> &GetKinds() const { return Kinds; }
+    /** How far up another of its kind stands on it, cm, or 0 for one that does not stack. */
+    float GetStackHeight() const { return StackHeight; }
 
   protected:
     /** In cm and m³. GaugeBase is where the fill bars start; Lift is how high its outputs push without a pump, m. */
     void Shape(const TCHAR *Model, const FVector &Size, float Holds, float GaugeBase, float Lift, const TArray<FHyperstoragePipeAt> &Inputs, const TArray<FHyperstoragePipeAt> &Outputs, int32 RoomCount = 1, bool bBand = true);
     /** Full names of the only fluids it takes. */
     TArray<const TCHAR *> KindNames;
+    /** Set before Shape. FRAMES in tanks.py has the same. */
+    float StackHeight = 0;
 
   private:
 #if HYPERSTORAGE_SELFTEST
@@ -180,6 +185,8 @@ class HYPERSTORAGE_API AHyperstorageTank : public AFGBuildableFactory
     void ShowRules();
     UFUNCTION()
     void ShowLevels();
+    /** As a Silo's ring. */
+    void ShowFrame();
 
     float Capacity = 0;
     int32 Rooms = 1;
@@ -208,6 +215,29 @@ class HYPERSTORAGE_API AHyperstorageTank : public AFGBuildableFactory
     UPROPERTY(VisibleAnywhere)
     TArray<TObjectPtr<class UStaticMeshComponent>> Bands;
     FTimerHandle MeasureTimer;
+    FString Model;
+    UPROPERTY(Transient)
+    TObjectPtr<class UFGColoredInstanceMeshProxy> Frame;
+    FTimerHandle FrameTimer;
+};
+
+/** Puts a tank on top of another of its kind, as the game does with its own buffers. */
+UCLASS()
+class HYPERSTORAGE_API AHyperstorageTankHologram : public AFGFactoryHologram
+{
+    GENERATED_BODY()
+  public:
+    virtual bool IsValidHitResult(const FHitResult &Hit) const override;
+    virtual bool TrySnapToActor(const FHitResult &Hit) override;
+
+  protected:
+    virtual int32 GetRotationStep() const override { return bOnTank ? 90 : Super::GetRotationStep(); }
+    /** The game wants a floor close under its middle, where the Multi Tank has the gap between its domes. */
+    virtual void CheckValidFloor() override;
+
+  private:
+    const AHyperstorageTank *Below(const FHitResult &Hit) const;
+    bool bOnTank = false;
 };
 
 UCLASS()
