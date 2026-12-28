@@ -173,16 +173,16 @@ void UHyperstorageDescriptor::Place(bool bInTab)
         UE_LOG(LogHyperstorage, Error, TEXT("Item descriptors have no category: the game has changed"));
         return;
     }
+    if (!Beside)
+        return;
+    Category->CopyCompleteValue_InContainer(this, Beside->GetDefaultObject());
+    Sections->CopyCompleteValue_InContainer(this, Beside->GetDefaultObject());
+    auto &In = *Sections->ContainerPtrToValuePtr<TArray<TSubclassOf<UFGCategory>>>(this);
+    if (!In.IsEmpty() && In[0])
+        UHyperstorageSubCategory::Place(bInTab, In[0]);
+    In = {mBuildableClass->IsChildOf<AHyperstorageTank>() ? UHyperstorageTankSubCategory::StaticClass() : UHyperstorageSubCategory::StaticClass()};
     if (bInTab)
-    {
         Category->SetObjectPropertyValue_InContainer(this, HyperstorageSetup::HyperTab());
-        *Sections->ContainerPtrToValuePtr<TArray<TSubclassOf<UFGCategory>>>(this) = {UHyperstorageSubCategory::StaticClass()};
-    }
-    else if (Beside)
-    {
-        Category->CopyCompleteValue_InContainer(this, Beside->GetDefaultObject());
-        Sections->CopyCompleteValue_InContainer(this, Beside->GetDefaultObject());
-    }
 }
 
 UHyperstorageHyperCategory::UHyperstorageHyperCategory()
@@ -195,8 +195,18 @@ UHyperstorageHyperCategory::UHyperstorageHyperCategory()
 
 UHyperstorageSubCategory::UHyperstorageSubCategory()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "Section", "Hyperstorage");
-    mMenuPriority = 8.f; // after the other mods' (1 to 7)
+    mDisplayName = NSLOCTEXT("Hyperstorage", "SectionContainers", "Hyperstorage Containers");
+}
+UHyperstorageTankSubCategory::UHyperstorageTankSubCategory()
+{
+    mDisplayName = NSLOCTEXT("Hyperstorage", "SectionTanks", "Hyperstorage Tanks");
+}
+void UHyperstorageSubCategory::Place(bool bInTab, TSubclassOf<UFGCategory> Vanilla)
+{
+    // In the Hyper tab after Hyperpipes' (3, 3.5) and before Hyperdepot's (12); inline a hair after the game's section.
+    const float After = Vanilla.GetDefaultObject()->GetMenuPriorityFromInstance();
+    GetMutableDefault<UHyperstorageSubCategory>()->mMenuPriority = bInTab ? 10.f : After + .01f;
+    GetMutableDefault<UHyperstorageTankSubCategory>()->mMenuPriority = bInTab ? 11.f : After + .02f;
 }
 
 UHyperstorageConfig::UHyperstorageConfig()

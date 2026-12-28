@@ -11,7 +11,7 @@ Storage containers in eight sizes, from half a container to a Silo that holds a 
 
 ## Get started
 
-1. Build a container. They are beside the game's Industrial Storage Container in the build menu, and the tanks beside its Industrial Fluid Buffer, unlocked from the start.
+1. Build a container. They are unlocked from the start, in the build menu's **Hyperstorage Containers** and **Hyperstorage Tanks** sections, after the game's **Storage**.
 2. Connect belts as usual. Without rules it works as the game's do.
 3. Use the container (the interact key) and press **Rules**. A tank opens its rules straight away.
 
