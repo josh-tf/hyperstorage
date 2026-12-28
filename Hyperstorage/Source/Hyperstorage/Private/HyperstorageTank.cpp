@@ -296,8 +296,8 @@ void AHyperstorageTank::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &Ou
 void AHyperstorageTank::PostSerializedFromBlueprint(bool bInDesigner)
 {
     Super::PostSerializedFromBlueprint(bInDesigner);
-    Stored.Empty();
-    Fluids.Empty();
+    Stored.Init(0, Rooms);
+    Fluids.Init(nullptr, Rooms);
     TInlineComponentArray<UHyperstoragePipePort *> Ports(this);
     for (UHyperstoragePipePort *Port : Ports)
     {
@@ -346,8 +346,9 @@ void AHyperstorageTank::Factory_Tick(float Dt)
         double &Now = Stored[Port->Room];
         if (!Port->IsConnected())
         {
-            // Its pipe was taken away: what was on its way out goes back in.
-            if (Port->Box.Content > 0)
+            // Its pipe was taken away: what was on its way out goes back in, unless the tank has been emptied or has another fluid now.
+            const TSubclassOf<UFGItemDescriptor> Left = Port->GetFluidDescriptor(), Holds = Fluids[Port->Room];
+            if (Port->Box.Content > 0 && Holds && (!Left || Left == Holds))
                 Now = FMath::Min(Now + Port->Box.Content, double(Capacity));
             Port->Box.Content = 0;
             continue;

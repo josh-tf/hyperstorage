@@ -1,10 +1,10 @@
 {
   "FileVersion": 3,
   "Version": 0,
-  "VersionName": "0.1.0",
-  "SemVersion": "0.1.0",
+  "VersionName": "0.2.0",
+  "SemVersion": "0.2.0",
   "FriendlyName": "Hyperstorage",
-  "Description": "Storage containers in eight sizes, with rules for what each one keeps, what each output gives and where the rest goes.",
+  "Description": "Storage containers in eight sizes and eight fluid tanks, with rules for every port.",
   "CreatedBy": "josh-tf",
   "CreatedByURL": "https://github.com/josh-tf",
   "DocsURL": "https://github.com/josh-tf/hyperstorage",

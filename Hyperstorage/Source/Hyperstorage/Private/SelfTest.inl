@@ -996,6 +996,22 @@ struct FHyperstorageSelfTest
             Later(3, [this] { Check(!ByHandFrom->GetOuts()[0]->GetPipeConnection() || !FarEnd(ByHandFrom->GetOuts()[0]), TEXT("a tank taken down lets go of its pipe")); });
         }
     }
+    /** A port that lost its pipe gives back what it had left, but not to a tank that was emptied or has another fluid. */
+    void Leftovers()
+    {
+        auto *Tank = Build<AHyperstorageTank>(AHyperstorageTankSmall::StaticClass(), TankBase + FVector(0, -90000, 0));
+        const auto After = [Tank](TSubclassOf<UFGItemDescriptor> Inside, TSubclassOf<UFGItemDescriptor> InPort) {
+            UHyperstoragePipePort *Port = Tank->GetOuts()[0];
+            Tank->SetStored(0, Inside, 100);
+            Port->SetFluidDescriptor(InPort);
+            Port->Box.Content = 1;
+            Tank->Factory_Tick(.1f);
+            return Port->Box.Content == 0 ? Tank->GetStored(0) : -1;
+        };
+        const double Same = After(Water, Water), Emptied = After(nullptr, Water), Other = After(Oil, Water);
+        Check(Same == 101 && Emptied == 0 && Other == 100, FString::Printf(TEXT("what a port had left without its pipe: %.0f, emptied %.0f, another fluid %.0f"), Same, Emptied, Other));
+        Tank->Destroy();
+    }
     /** From a blueprint: the rules come along, what was in it doesn't. */
     void TankBlueprint()
     {
@@ -1063,6 +1079,7 @@ struct FHyperstorageSelfTest
         Test->TankPlaces();
         Test->TankRules();
         Test->TankBlueprint();
+        Test->Leftovers();
         Test->TanksByHologram();
         Test->SetTankCases();
         Test->ChangeFluid();
