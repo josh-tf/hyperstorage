@@ -471,9 +471,14 @@ msgid "Search items"
 msgstr "Search items"
 
 #: Hyperstorage.cpp
-msgctxt "Hyperstorage,Section"
-msgid "Hyperstorage"
-msgstr "Hyperstorage"
+msgctxt "Hyperstorage,SectionContainers"
+msgid "Hyperstorage Containers"
+msgstr "Hyperstorage Containers"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,SectionTanks"
+msgid "Hyperstorage Tanks"
+msgstr "Hyperstorage Tanks"
 
 #: HyperstorageWindow.cpp
 msgctxt "Hyperstorage,SidePort"

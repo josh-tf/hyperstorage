@@ -157,6 +157,15 @@ struct FHyperstorageSelfTest
                       (Side->GetComponentLocation() - Each->GetActorLocation()).Equals(FVector(Half - 82, 0, 100), .5),
                   Name + TEXT(": the side port faces out of the side"));
             // The models, turned and placed: each port's lights are at its mouth, and the body is inside its space.
+            for (const TCHAR *Mouth : {TEXT("Input0"), TEXT("Output0"), TEXT("Reject0")})
+            {
+                const UStaticMeshComponent *Fade = Part(Each, *(FString(Mouth) + TEXT("Fade")));
+                const auto *Belt = Port(Each, Mouth);
+                const FVector Off = Fade && Belt ? Belt->GetComponentTransform().InverseTransformPositionNoScale(Fade->GetComponentLocation()) : FVector::ZeroVector;
+                Check(Fade && Fade->GetStaticMesh() && Fade->GetMaterial(0) && Fade->GetCollisionEnabled() == ECollisionEnabled::NoCollision && Off.Equals(FVector(30, 0, 82), 1)
+                          && FVector::DotProduct(Fade->GetRightVector(), Belt->GetForwardVector()) > .99,
+                      FString::Printf(TEXT("%s: the black fade of %s, 30 cm out and facing out (%s)"), *Name, Mouth, *Off.ToCompactString()));
+            }
             for (const TCHAR *Light : {TEXT("Input0Light"), TEXT("Output0Light"), TEXT("Reject0Light")})
             {
                 const UStaticMeshComponent *Lit = Part(Each, Light);
@@ -298,7 +307,7 @@ struct FHyperstorageSelfTest
             });
         });
     }
-    /** The Hyper tab setting: every container and tank moves there, and back beside the game's. */
+    /** The Hyper tab setting: every container and tank moves there, and back to the game's, in our two sections. */
     void Tab()
     {
         Check(HyperstorageSetup::TabSetting(World->GetGameInstance()) != nullptr, TEXT("the Hyper tab is in the mod's settings"));
@@ -317,10 +326,15 @@ struct FHyperstorageSelfTest
                 const TSubclassOf<UFGItemDescriptor> Ours = UFGRecipe::GetProducts(Recipe)[0].ItemClass;
                 const TSubclassOf<UFGItemDescriptor> Game = const_cast<UClass *>(CastChecked<UHyperstorageDescriptor>(Ours.GetDefaultObject())->GetBeside());
                 const TArray<TSubclassOf<UFGCategory>> Sections = SectionsOf(Ours);
-                Right += bInTab ? UFGItemDescriptor::GetCategory(Ours) == HyperstorageSetup::HyperTab() && Sections.Num() == 1 && Sections[0] == UHyperstorageSubCategory::StaticClass()
-                                : Game && UFGItemDescriptor::GetCategory(Ours) == UFGItemDescriptor::GetCategory(Game) && Sections == SectionsOf(Game);
+                const bool bTank = UFGBuildingDescriptor::GetBuildableClass(TSubclassOf<UFGBuildingDescriptor>(Ours.Get()))->IsChildOf<AHyperstorageTank>();
+                UClass *Own = bTank ? UHyperstorageTankSubCategory::StaticClass() : UHyperstorageSubCategory::StaticClass();
+                if (!Game || Sections.Num() != 1 || Sections[0] != Own)
+                    continue;
+                const float Priority = UFGCategory::GetMenuPriority(Own), After = Priority - UFGCategory::GetMenuPriority(SectionsOf(Game)[0]);
+                Right += bInTab ? UFGItemDescriptor::GetCategory(Ours) == HyperstorageSetup::HyperTab() && Priority == (bTank ? 11.f : 10.f)
+                                : UFGItemDescriptor::GetCategory(Ours) == UFGItemDescriptor::GetCategory(Game) && After > 0.f && After < .1f;
             }
-            Check(Recipes.Num() == 16 && Right == Recipes.Num(), FString::Printf(TEXT("%d of %d are %s"), Right, Recipes.Num(), bInTab ? TEXT("in the Hyper tab") : TEXT("beside the game's own")));
+            Check(Recipes.Num() == 16 && Right == Recipes.Num(), FString::Printf(TEXT("%d of %d are %s"), Right, Recipes.Num(), bInTab ? TEXT("in the Hyper tab") : TEXT("after the game's own")));
         }
     }
     void Menu()

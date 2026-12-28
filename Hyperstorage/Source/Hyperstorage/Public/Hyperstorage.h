@@ -22,7 +22,7 @@ class HYPERSTORAGE_API UHyperstorageDescriptor : public UFGBuildingDescriptor
   public:
     /** Named as the container, and placed Order after the game's own (VanillaDescriptor) in the build menu. */
     void Setup(TSubclassOf<class AFGBuildable> Buildable, UClass *VanillaDescriptor, UTexture2D *Small, UTexture2D *Big, float Order);
-    /** Into the Hyper tab, or back beside the game's own. */
+    /** Into the Hyper tab, or back to the game's, in our own sections in both. */
     void Place(bool bInTab);
     const UClass *GetBeside() const { return Beside; }
 
@@ -39,13 +39,22 @@ class HYPERSTORAGE_API UHyperstorageHyperCategory : public UFGBuildCategory
     UHyperstorageHyperCategory();
 };
 
-/** Hyperstorage's section in the Hyper tab. */
+/** The containers' section: after the game's Storage, or in the Hyper tab. */
 UCLASS()
 class HYPERSTORAGE_API UHyperstorageSubCategory : public UFGBuildSubCategory
 {
     GENERATED_BODY()
   public:
     UHyperstorageSubCategory();
+    /** This section and the tanks' into their Hyper tab order, or after Vanilla. */
+    static void Place(bool bInTab, TSubclassOf<UFGCategory> Vanilla);
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankSubCategory : public UHyperstorageSubCategory
+{
+    GENERATED_BODY()
+  public:
+    UHyperstorageTankSubCategory();
 };
 
 /** Client-side preferences (pause menu > Mods): where the build menu shows ours. */

@@ -4,6 +4,7 @@
 #include "CoreMinimal.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "UObject/ConstructorHelpers.h"
 #include "FGColoredInstanceMeshProxy.h"
 #include "Buildables/FGBuildable.h"
 #include "Hyperstorage.h"
@@ -44,6 +45,23 @@ inline void Light(UStaticMeshComponent *Part, USceneComponent *Root, const FStri
     if (Colour)
         if (UMaterialInterface *Material = HyperstorageParts::Colour(Colour))
             Part->SetMaterial(0, Material);
+}
+
+/** The game's black fade in a belt opening, where items appear and vanish. The plane is 198 by 199 cm, stands on its edge and faces +Y. */
+inline void Fade(UStaticMeshComponent *Part, USceneComponent *Root, const FVector &At, float Yaw)
+{
+    static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> Plane(TEXT("/Game/FactoryGame/Buildable/-Shared/Material/InputFogPlane.InputFogPlane"));
+    static ConstructorHelpers::FObjectFinderOptional<UMaterialInterface> Black(TEXT("/Game/FactoryGame/Buildable/-Shared/Material/InputFog.InputFog"));
+    Part->SetupAttachment(Root);
+    Part->SetStaticMesh(Plane.Get());
+    Part->SetMaterial(0, Black.Get());
+    Part->SetRelativeLocationAndRotation(At, FRotator(0, Yaw, 0));
+    Part->SetRelativeScale3D(FVector(.99, 1, .965)); // the opening is 200 by 196
+    Part->SetCollisionProfileName(TEXT("NoCollision"));
+    Part->SetGenerateOverlapEvents(false);
+    Part->SetCastShadow(false);
+    Part->ComponentTags = {TEXT("HologramIgnore"), TEXT("BuildEffectIgnore")};
+    Part->LDMaxDrawDistance = Part->CachedMaxDrawDistance = 25000.f;
 }
 
 /** Under a building of this kind that stands Up cm above it, a building wears Model, its support frame; alone it takes it off. Each machine sees to its own. */

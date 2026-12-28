@@ -150,11 +150,22 @@ def glass(r, low, high, angle, fluid=0, half=36, fill=.64):
 
 
 def rail(r, z, sides=16, gap=None):
+    """gap: (from, to) in degrees, left open where one walks through."""
     for h, thick in ((92, 4), (50, 2.5)):
-        ring(0, 0, r - thick, r + thick, z + h - thick, z + h + thick, "amber" if h > 60 else "chrome", 96, thick * .8)
-    ring(0, 0, r - 2, r + 2, z, z + 12, "steel", 96, 1)
-    for i in range(sides):
-        rod(polar(r, (i + .5) * 360 / sides, z - 4), polar(r, (i + .5) * 360 / sides, z + 92), 3, "chrome", 8)
+        cell = "amber" if h > 60 else "chrome"
+        if not gap:
+            ring(0, 0, r - thick, r + thick, z + h - thick, z + h + thick, cell, 96, thick * .8)
+            continue
+        n = 88
+        at = [polar(r, gap[1] + (360 - gap[1] + gap[0]) * i / n, z + h) for i in range(n + 1)]
+        for p, q in zip(at, at[1:]):
+            rod(p, q, thick, cell, 8)
+    ring(0, 0, r - 2, r + 2, z, z + 12, "steel", 96, 1) if not gap else mm.arc(r - 2, r + 2, gap[1], 360 + gap[0], z, z + 12, "steel", 0, 0, 88)
+    for a in [(i + .5) * 360 / sides for i in range(sides)]:
+        if not gap or not gap[0] <= a <= gap[1]:
+            rod(polar(r, a, z - 4), polar(r, a, z + 92), 3, "chrome", 8)
+    for a in gap or ():
+        rod(polar(r, a, z - 4), polar(r, a, z + 92), 4, "amber", 8)
 
 
 def ladder(r, low, high, angle, floors=(), over=60):
@@ -499,17 +510,108 @@ def multi():
     rail(140, 1084, 8)
 
 
+OIL_WALL = 655  # leaves 1.06 m between the rim and the outer rail, for a player 1 m wide
+STAIR = 46, 219, 134, 123, 134  # steps, from and to which angle, and the landing, where the rim's rail is open
+STAIR_Z = 76, 926
+
+
+def stair_step(i):
+    """The angle of a step's middle, and its top."""
+    n, a0, a1, *_ = STAIR
+    return a0 + (a1 - a0) * (i + .5) / n, STAIR_Z[0] + (STAIR_Z[1] - STAIR_Z[0]) * (i + 1) / n
+
+
+def oil_stair(r):
+    """From the ground, over the base's cut corner, round the tank to a landing on the rim, and down onto the roof."""
+    n, a0, a1, b0, b1 = STAIR
+    near, far = r + 8, 790
+    for i in range(n):
+        a, z = stair_step(i)
+        put(lambda: (box(((near + far) / 2, 0, z - 3), (far - near, 31, 6), "grey", 1),
+                     stick("panel", "tread", ((near + far) / 2, 0, z), UP, (far - near - 26, 25), (0, 1, 0)),
+                     box(((near + far) / 2, 13.5, z - 1.2), (far - near - 8, 5, 5), "amber", 1)), a)
+    at = lambda q, a, h: polar(q, a, h + min(STAIR_Z[1], STAIR_Z[0] + (STAIR_Z[1] - STAIR_Z[0]) * (a0 - a) / (a0 - a1)))
+    turns = [a0 - (a0 - a1) * i / 28 for i in range(29)]
+    for a, b in zip(turns, turns[1:]):
+        for q in (near + 4, far):  # what carries it
+            beam(at(q, a, -4), at(q, b, -4), 7, 26, "secondary", 1.5)
+        rod(at(far, a, 92), at(far, b, 92), 4, "amber", 8)
+        rod(at(far, a, 50), at(far, b, 50), 2.5, "chrome", 8)
+    for i, a in enumerate(turns[:-1]):
+        rod(at(far, a, 0), at(far, a, 92), 4 if i == 0 else 3, "amber" if i == 0 else "chrome", 8)
+        low = at(far, a, -14)
+        if i % 3 == 2 and low.z > 330:
+            rod(polar(r - 4, a, low.z - 74), low, 5, "steel", 8)
+    top = STAIR_Z[1]
+    mm.arc(r + 20, far + 4, b0, b1, top - 14, top, "secondary", 1.5, 0, 6)
+    middle = (b0 + b1) / 2
+    stick("panel", "tread", polar((r + 26 + far) / 2, middle, top), UP, (far - r - 44, 116), polar(1, middle + 90))
+    edge = [polar(far, b1 - (b1 - b0) * i / 4, top) for i in range(5)] + [polar(r + 22, b0, top)]
+    for h, thick, cell in ((92, 4, "amber"), (50, 2.5, "chrome")):
+        for p, q in zip(edge, edge[1:]):
+            rod(p + UP * h, q + UP * h, thick, cell, 8)
+    for p in edge[:-1]:
+        rod(p, p + UP * 92, 3, "chrome", 8)
+    for a in (b0 + 2, b1 - 2):
+        rod(polar(r - 4, a, top - 110), polar(far - 8, a, top - 12), 6, "steel", 8)
+    put(lambda: (box((r - 42, 0, 878), (34, 110, 32), "secondary", 2), stick("panel", "tread", (r - 42, 0, 894), UP, (28, 100), (0, 1, 0))), middle)
+    for i in range(3):  # up onto the base, whose corner is cut there
+        put(lambda: (box((CORNER + 15 + i * 30, 0, (76 - (i + 1) * 19) / 2), (32, 130, 76 - (i + 1) * 19), "secondary", 2),
+                     stick("panel", "tread", (CORNER + 16 + i * 30, 0, 76 - (i + 1) * 19), UP, (24, 118), (0, 1, 0))), 225)
+
+
+def blocked(boxes, at, feet, wide=50, step=45, tall=176):
+    """Whether a player (a capsule 1 m wide) standing there would be inside a box, other than one low enough to step onto."""
+    for (x, y, z), (l, w, h), _, yaw in boxes:
+        d = polar(1, -yaw)
+        dx, dy = at.x - x, at.y - y
+        u, v = abs(dx * d.x - dy * d.y) - l / 2, abs(dx * d.y + dy * d.x) - w / 2
+        if z + h / 2 > feet + step and z - h / 2 < feet + tall and math.hypot(max(u, 0), max(v, 0)) < wide:
+            return (round(x), round(y), round(z)), (round(l), round(w), round(h)), round(yaw)
+
+
+def check_stair(boxes):
+    """Walks from the ground, up the stair, over the rim and onto the roof."""
+    n, a0, a1, b0, b1 = STAIR
+    lane, middle = (OIL_WALL + 26 + 787) / 2, (b0 + b1) / 2
+    path = [(polar(q, 225), 0) for q in range(1200, 1040, -10)] + [(polar(q, 225), 57) for q in range(960, 850, -10)]
+    path += [(polar(850 + (lane - 850) * t / 10, 225 + (a0 + 3 - 225) * t / 10), 76) for t in range(11)]
+    path += [(polar(lane, stair_step(i)[0]), stair_step(i)[1]) for i in range(n)]
+    path += [(polar(lane, a1 + (middle - a1) * t / 5), 926) for t in range(6)] + [(polar(q, middle), 926 if q > OIL_WALL - 26 else 894 if q > OIL_WALL - 77 else 862) for q in range(int(lane), 540, -6)]  # 894: the step inside
+    for at, feet in path:
+        hit = blocked(boxes, at, feet)
+        assert not hit, "the stair is blocked at %s, %d up, by %s" % (at.to_tuple(0), feet, hit)
+
+
+CORNER = (1590 - 16) / math.sqrt(2) - 1590 * .2 / math.sqrt(2)  # from the middle to the base's cut corner
+
+
+def stair_solid():
+    r, (n, a0, a1, b0, b1), top, out = OIL_WALL, STAIR, STAIR_Z[1], []
+    block = lambda q0, q1, a, z0, z1, wide: ((*polar((q0 + q1) / 2, a)[:2], (z0 + z1) / 2), (q1 - q0, wide, z1 - z0), 0, a % 360)
+    for i in range(n):
+        a, z = stair_step(i)
+        out.append(block(r + 8, 794, a, z - 20, z, 32))
+        if i % 2:
+            out.append(block(787, 794, a + (a0 - a1) / n / 2, z, z + 98, 54))
+    middle = (b0 + b1) / 2
+    out += [block(r + 20, 794, middle, top - 14, top, 142), block(787, 794, middle, top, top + 96, 152), block(r + 24, 794, b0, top, top + 96, 7),
+            block(r - 59, r - 25, middle, 862, 894, 110)]
+    out += [block(CORNER + i * 30 - 1, CORNER + i * 30 + 31, 225, 0, 76 - (i + 1) * 19, 130) for i in range(3)]
+    return out + [b for b in hoop(r + 19, r + 25, top, top + 96, 48) if not b0 < b[3] < b1 + 4]
+
+
 def oil():
-    r = 700
+    r = OIL_WALL
     plinth(1590, 76, .2)
     skirt(r, 76, 345)
-    gauges = [(165, 4.4), (345, 4.4)]
+    gauges = [(270, 4.4), (345, 4.4)]  # clear of the stair
     floors = [345, 620, 895]
     drum(r, floors, gauges, seed=12, paint=lambda t, a: "secondary", plate=112, lid=820)
     for a, _ in gauges:
         glass(r, 327, 913, a, half=48, fill=.7)
     wall = lambda u: (r, u)
-    for a in (315, 135, 80):
+    for a in (308, 120, 45):  # clear of the stair
         marking(r, 625, a, "OIL", 120, "fire")
     stripe(r, 762, gauges, high=20)
     # The rim, and a roof that floats inside it.
@@ -521,6 +623,8 @@ def oil():
         a = i * 15
         skin(lambda u: (u, 836), 566, 160, a + .8, a + 14.2, "primary", 5, 4, 2)
         rod(polar(150, a, 840), polar(580, a, 840), 5, "steel", 8)
+        if i == 8:
+            continue  # where the stair comes over the rim
         box((0, 0, 0), (60, 30, 12), "amber", 2).data.transform(Matrix.Rotation(math.radians(a + 7.5), 4, "Z") @ Matrix.Translation((r - 74, 0, 866)))
     lathe(0, 0, [(0, 832), (160, 832), (150, 868), (0, 868)], "steel", 48)
     lathe(0, 0, [(0, 866), (100, 866), (96, 874), (0, 874)], "primary", 48)
@@ -531,21 +635,8 @@ def oil():
     for i in range(15):
         rod((14 + i * 28, -30, 0), (14 + i * 28, 30, 0), 3, "chrome", 6)
     turned(meshes() - before, Matrix.Rotation(math.radians(171), 4, "Z") @ Matrix.Translation((r - 30, 0, 960)) @ Matrix.Rotation(math.radians(180 - 13), 4, "Y"))
-    rail(r + 22, 926, 28)
-    # A stair winding up the outside.
-    n, a0, a1 = 46, 292, 200
-    for i in range(n):
-        a, z = a0 + (a1 - a0) * i / n, 330 + (926 - 330) * (i + 1) / n
-        step = box((r + 58, 0, 0), (88, 32, 5), "grey", 1)
-        turned([step], Matrix.Translation((0, 0, z)) @ Matrix.Rotation(math.radians(a), 4, "Z"))
-        if i % 3 == 0:
-            rod(polar(r + 100, a, z), polar(r + 100, a, z + 92), 2.6, "chrome", 6)
-            rod(polar(r + 6, a, z - 60), polar(r + 98, a, z - 4), 4, "steel", 6)
-        b, y = a0 + (a1 - a0) * (i + 1) / n, z + (926 - 330) / n
-        for h, thick, cell in ((92, 4, "amber"), (50, 2.5, "chrome"), (-6, 7, "steel")):
-            rod(polar(r + 100, a, z + h), polar(r + 100, b, min(y, 926) + h), thick, cell, 8)
-        rod(polar(r + 16, a, z - 6), polar(r + 16, b, min(y, 926) - 6), 6, "steel", 8)
-    ladder(r, 80, 330, 292, (), -20)
+    rail(r + 22, 926, 28, STAIR[3:])
+    oil_stair(r)
     for a, out, reach, wall, off in PORTS["Oil"]:
         port(reach, wall, a, out, off)
     cabinet((565, -565, 76), 315)
@@ -841,7 +932,7 @@ def finish(tiles):
             o.data.materials[0] = ports[int(o["port"])]
 
 
-VIEWS = {"": (.62, -1, .42), "back": (-.8, 1, .5), "Oil": (.75, -1, .8), "Fuel": (1.15, -1, .42), "Small": (.75, -1, .4)}
+VIEWS = {"stair": (-1, .25, .55), "foot": (-.8, -1, .3), "": (.62, -1, .42), "back": (-.8, 1, .5), "Oil": (.75, -1, .8), "Fuel": (1.15, -1, .42), "Small": (.75, -1, .4)}
 FAMILY = {"Small": (-2300, -1500), "Large": (-1250, -1300), "Multi": (100, -1300), "Gas": (1500, -1300), "Fuel": (2900, -1200),
           "Oil": (-2950, 700), "Silo": (-300, 1000), "Water": (1500, 900)}
 
@@ -928,9 +1019,9 @@ def solid(name):
             for y in (-272, 272):
                 out += drums(234, 66, 1040, 8, (x, y)) + drums(263, 1040, 1064, 8, (x, y)) + drums(150, 1064, 1120, 4, (x, y)) + drums(70, 1120, 1198, 4, (x, y))
         out.append(((0, 0, 575), (330, 330, 1018), 0, 0))
-    elif name == "Oil":  # you can climb its stair, 26 cm a step, and stand on the roof
-        out += drums(706, 76, 841, 12) + hoop(674, 722, 841, 926)
-        out += [((*polar(758, 292 - 4 * i - 2)[:2], 330 + 596 * (2 * i + 1.5) / 46), (88, 60, 20), 0, 292 - 4 * i - 2) for i in range(23)]
+    elif name == "Oil":  # you can climb its stair and stand on the roof
+        r = OIL_WALL
+        out += drums(r + 6, 76, 841, 12) + hoop(r - 26, r + 26, 841, 926, 48) + hoop(r - 120, r - 30, 836, 862) + stair_solid()
     elif name == "Fuel":
         z, r = 590, 336
         out += [((0, 0, z), (r * 2, 1150, r * 2 * math.tan(math.pi / 16)), i * 22.5, 0) for i in range(8)]
@@ -1054,6 +1145,7 @@ def matte():
 
 
 def export_all():
+    check_stair(solid("Oil"))
     table_file = ROOT / "assets/models.json"
     data = json.loads(table_file.read_text())
     table = {name: row for name, row in data["models"].items() if not name.startswith(("Tank", "PortPipe"))}
