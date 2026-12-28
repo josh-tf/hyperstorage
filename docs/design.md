@@ -172,9 +172,8 @@ Research tree in the MAM, open once the vanilla Industrial Storage Container is.
 useful on vanilla belts too.
 
 ## State
-Containers: working in the game (2026-12-27). Fluid tanks: every port, rule and a save and load pass on a dedicated server (2026-12-27); not yet
-seen in the game. The self-test makes 652
-checks, both runs together.
+Containers and fluid tanks: working in the game (2026-12-28). The self-test also passes every port, rule and a save and load on a dedicated
+server.
 
 To do:
 - A client on a server: not tried yet.
