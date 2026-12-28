@@ -157,6 +157,15 @@ struct FHyperstorageSelfTest
                       (Side->GetComponentLocation() - Each->GetActorLocation()).Equals(FVector(Half - 82, 0, 100), .5),
                   Name + TEXT(": the side port faces out of the side"));
             // The models, turned and placed: each port's lights are at its mouth, and the body is inside its space.
+            for (const TCHAR *Mouth : {TEXT("Input0"), TEXT("Output0"), TEXT("Reject0")})
+            {
+                const UStaticMeshComponent *Fade = Part(Each, *(FString(Mouth) + TEXT("Fade")));
+                const auto *Belt = Port(Each, Mouth);
+                const FVector Off = Fade && Belt ? Belt->GetComponentTransform().InverseTransformPositionNoScale(Fade->GetComponentLocation()) : FVector::ZeroVector;
+                Check(Fade && Fade->GetStaticMesh() && Fade->GetMaterial(0) && Fade->GetCollisionEnabled() == ECollisionEnabled::NoCollision && Off.Equals(FVector(30, 0, 82), 1)
+                          && FVector::DotProduct(Fade->GetRightVector(), Belt->GetForwardVector()) > .99,
+                      FString::Printf(TEXT("%s: the black fade of %s, 30 cm out and facing out (%s)"), *Name, Mouth, *Off.ToCompactString()));
+            }
             for (const TCHAR *Light : {TEXT("Input0Light"), TEXT("Output0Light"), TEXT("Reject0Light")})
             {
                 const UStaticMeshComponent *Lit = Part(Each, Light);

@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT.parent / "tools/blender-parts"), str(ROOT / "scripts")]
+sys.path[:0] = [str(next(p for p in (up / "tools/blender-parts" for up in ROOT.parents) if p.exists())), str(ROOT / "scripts")]
 from parts import *  # noqa: E402,F403
 
 # name: width, height, half depth of the body, bays along the side, input and output (x, floor z)
@@ -349,8 +349,9 @@ def port(x, floor, out, bare=False, back=300):
     prism(cut(x, z, 200, 196, 28), -back - 4, -back, "rubber", 1, 0)
     for s in (-1, 1):  # hazard tape down both sides of the mouth
         stick("decal", "hazard", (x + s * 105.8, -480, z), (0, -1, 0), (134, 10), (s, 0, 0))
-    for y in (-446, -372):  # hoops inside the tunnel, the first lit
-        prism(cut(x, z, 200, 196, 28), y, y + 7, "glow" if y == -372 else "steel", 1, 0, cut(x, z, 188, 184, 25))
+    # Hoops inside the tunnel, the second lit. The game's black fade hangs at y -430 and hides all behind it.
+    prism(cut(x, z, 200, 196, 28), -446, -439, "steel", 1, 0, cut(x, z, 188, 184, 25))
+    prism(cut(x, z, 200, 196, 28), -438, -431, "glow", 1, 0, cut(x, z, 181, 177, 23))
     for side in (-1, 1):
         box((x + side * 94, -242 - back / 2, floor + 100), (8, 456 - back, 16), "steel", 1.5)  # the bed's rails
         if bare:
@@ -813,6 +814,7 @@ def boxes(shell, inputs, outputs):
 
 def write(name, objects, table, **more):
     """One mesh, mirrored for Unreal, and its row in models.json (bounds in Unreal's axes)."""
+    settle(objects)
     for obj in objects:
         obj.data.transform(Matrix.Diagonal((1, -1, 1, 1)))
         obj.data.flip_normals()

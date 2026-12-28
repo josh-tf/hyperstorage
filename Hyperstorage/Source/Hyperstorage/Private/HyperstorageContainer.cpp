@@ -96,6 +96,9 @@ void AHyperstorageContainer::Shape(const TCHAR *Model, float Width, float Height
         HyperstorageParts::Light(Light, RootComponent, bIn ? TEXT("PortIn") : TEXT("PortOut"), Colour);
         Light->SetMobility(EComponentMobility::Static);
         Light->SetRelativeLocationAndRotation(At, Way);
+        auto *Fade = CreateDefaultSubobject<UStaticMeshComponent>(*(Name + TEXT("Fade")));
+        HyperstorageParts::Fade(Fade, RootComponent, At + Way.RotateVector(FVector(0, bIn ? -430 : 430, 182)), Turn + (bIn ? 180 : 0));
+        Fade->SetMobility(EComponentMobility::Static);
     };
     const float Nearer = 500 - Length / 2; // than the ends of a 10 m container
     for (int32 Index = 0; Index < Inputs.Num(); ++Index)

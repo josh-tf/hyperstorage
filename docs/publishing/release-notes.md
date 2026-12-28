@@ -1,6 +1,15 @@
 # Hyperstorage 0.4.0
 
-Containers and tanks have their own sections in the build menu. Beta: keep a backup of your saves.
+Stairs you can climb on the Oil Silo, cleaner models, and build menu sections of their own. Beta: keep a backup of your saves.
+
+## New
+
+- **Oil Silo stairs:** wide enough to walk, from the ground to the roof, with a gap in the handrail at the top. They replace a ladder you couldn't climb. The silo keeps its footprint, pipe ports and capacity; its wall is a little slimmer to make room.
+- **Belt openings:** items fade out of and into the dark, as on the game's machines.
+
+## Fixed
+
+- **Flickering surfaces** on containers and tanks, such as the pipe flanges.
 
 ## Changed
 
