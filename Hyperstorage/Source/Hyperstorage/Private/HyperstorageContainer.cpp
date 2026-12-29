@@ -111,56 +111,56 @@ void AHyperstorageContainer::Shape(const TCHAR *Model, float Width, float Height
 
 AHyperstorageHalf::AHyperstorageHalf()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "Half", "Hyperstorage Half Container");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "Half", "Hyper Half Container");
     mDescription = NSLOCTEXT("Hyperstorage", "HalfInfo", "Holds 24 stacks, as many as the game's Storage Container, in half its length. One belt in, one out.");
     Shape(TEXT("Half"), 500, 400, 6, 4, {{0, 0}}, {{0, 0}}, 500);
 }
 
 AHyperstorageStandard::AHyperstorageStandard()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "Standard", "Hyperstorage Container");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "Standard", "Hyper Container");
     mDescription = NSLOCTEXT("Hyperstorage", "StandardInfo", "Holds 48 stacks in the space of the game's Storage Container. One belt in, one out.");
     Shape(TEXT("Standard"), 500, 400, 8, 6, {{0, 0}}, {{0, 0}});
 }
 
 AHyperstorageTall::AHyperstorageTall()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "Tall", "Hyperstorage Tall Container");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "Tall", "Hyper Tall Container");
     mDescription = NSLOCTEXT("Hyperstorage", "TallInfo", "Holds 96 stacks in the space of the game's Industrial Storage Container. Two belts in, two out, one above the other.");
     Shape(TEXT("Tall"), 500, 800, 8, 12, {{0, 0}, {0, 400}}, {{0, 0}, {0, 400}});
 }
 
 AHyperstorageDouble::AHyperstorageDouble()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "Double", "Hyperstorage Double Container");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "Double", "Hyper Double Container");
     mDescription = NSLOCTEXT("Hyperstorage", "DoubleInfo", "Holds 96 stacks. Low and wide: two belts in, two out, side by side.");
     Shape(TEXT("Double"), 1000, 400, 8, 12, {{-250, 0}, {250, 0}}, {{-250, 0}, {250, 0}});
 }
 
 AHyperstorageVault::AHyperstorageVault()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "Vault", "Hyperstorage Vault");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "Vault", "Hyper Vault");
     mDescription = NSLOCTEXT("Hyperstorage", "VaultInfo", "Holds 200 stacks. Four belts in, four out.");
     Shape(TEXT("Vault"), 1000, 800, 10, 20, HyperstorageParts::Four, HyperstorageParts::Four);
 }
 
 AHyperstorageSplitter::AHyperstorageSplitter()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "Splitter", "Hyperstorage Splitter Vault");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "Splitter", "Hyper Splitter Vault");
     mDescription = NSLOCTEXT("Hyperstorage", "SplitterInfo", "Holds 200 stacks. One belt in, four out.");
     Shape(TEXT("Splitter"), 1000, 800, 10, 20, {{0, 0}}, HyperstorageParts::Four);
 }
 
 AHyperstorageCollector::AHyperstorageCollector()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "Collector", "Hyperstorage Collector Vault");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "Collector", "Hyper Collector Vault");
     mDescription = NSLOCTEXT("Hyperstorage", "CollectorInfo", "Holds 200 stacks. Four belts in, one out.");
     Shape(TEXT("Collector"), 1000, 800, 10, 20, HyperstorageParts::Four, {{0, 0}});
 }
 
 AHyperstorageSilo::AHyperstorageSilo()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "Silo", "Hyperstorage Silo");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "Silo", "Hyper Item Silo");
     mDescription = NSLOCTEXT("Hyperstorage", "SiloInfo", "Holds 1,000,000 of a single item. Two belts in, two out.");
     SlotSize = 1000000;
     Shape(TEXT("Silo"), 1000, 1600, 1, 1, {{-250, 0}, {250, 0}}, {{-250, 0}, {250, 0}}, 1000, 460); // SILO_GAUGE in make-models.py

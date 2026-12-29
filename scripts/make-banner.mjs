@@ -15,7 +15,7 @@ const pages = {
   'lineup-standard.png': toScale([['half', 'Half', '24 stacks', '1 in, 1 out'], ['standard', 'Standard', '48 stacks', '1 in, 1 out'], ['tall', 'Tall', '96 stacks', '2 in, 2 out'],
     ['double', 'Double', '96 stacks', '2 in, 2 out'], ['vault', 'Vault', '200 stacks', '4 in, 4 out']], 8.5),
   'lineup-specialty.png': toScale([['splitter', 'Splitter Vault', '200 stacks', '1 in, 4 out'], ['collector', 'Collector Vault', '200 stacks', '4 in, 1 out'],
-    ['silo', 'Silo', '1,000,000 of one item', '2 in, 2 out']], 11),
+    ['silo', 'Item Silo', '1,000,000 of one item', '2 in, 2 out']], 11),
   'lineup-tanks.png': toScale([['TankSmall', 'Small Tank', '400 m³', '1 in, 1 out'], ['TankLarge', 'Large Tank', '5,000 m³', '2 in, 2 out'], ['TankSilo', 'Fluid Silo', '50,000 m³', '2 in, 3 out'],
     ['TankMulti', 'Multi Tank', '4 x 1,250 m³', '4 in, 4 out'], ['TankOil', 'Oil Silo', '25,000 m³', '2 in, 3 out'], ['TankFuel', 'Fuel Silo', '12,000 m³', '2 in, 2 out'],
     ['TankWater', 'Water Tower', '10,000 m³', '1 in, 3 out'], ['TankGas', 'Gas Tank', '10,000 m³', '1 in, 3 out']], 6.7, 4),

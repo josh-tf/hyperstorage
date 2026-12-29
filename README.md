@@ -32,13 +32,13 @@ Every size also has a **side port**, one more output that gives Leftovers until 
 
 ### Specialty containers
 
-![Splitter Vault, Collector Vault and Silo, to scale](docs/media/lineup-specialty.png)
+![Splitter Vault, Collector Vault and Item Silo, to scale](docs/media/lineup-specialty.png)
 
 | Container | Size (m) | Belts in / out | Holds | Good for |
 | --- | --- | --- | --- | --- |
 | Splitter Vault | 10 x 10 x 8 | 1 / 4 | 200 stacks | Sorting a mixed belt, an item for each output |
 | Collector Vault | 10 x 10 x 8 | 4 / 1 | 200 stacks | Bringing several lines together |
-| Silo | 10 x 10 x 16 | 2 / 2 | 1,000,000 of one item | A deep buffer. Anything else that arrives is Leftovers |
+| Item Silo | 10 x 10 x 16 | 2 / 2 | 1,000,000 of one item | A deep buffer. Anything else that arrives is Leftovers |
 
 ### Stacking
 
@@ -173,7 +173,7 @@ Every pipe has its own rule. A port passes as much as the pipe on it, so faster 
 | Standard | 15 Steel Beam, 15 Steel Pipe |
 | Tall, Double | 30 Steel Beam, 30 Steel Pipe |
 | Vault, Splitter Vault, Collector Vault | 60 Steel Beam, 60 Steel Pipe, 40 Concrete |
-| Silo | 150 Steel Beam, 100 Steel Pipe, 100 Concrete |
+| Item Silo | 150 Steel Beam, 100 Steel Pipe, 100 Concrete |
 | Small Tank | 10 Steel Beam, 10 Steel Pipe, 5 Copper Sheet |
 | Large Tank | 40 Steel Beam, 40 Steel Pipe, 30 Copper Sheet |
 | Fluid Silo | 200 Steel Beam, 150 Steel Pipe, 150 Copper Sheet |

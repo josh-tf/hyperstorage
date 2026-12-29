@@ -52,8 +52,8 @@ msgstr "{0} of {1} chosen"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,Collector"
-msgid "Hyperstorage Collector Vault"
-msgstr "Hyperstorage Collector Vault"
+msgid "Hyper Collector Vault"
+msgstr "Hyper Collector Vault"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,CollectorInfo"
@@ -87,8 +87,8 @@ msgstr "Done"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,Double"
-msgid "Hyperstorage Double Container"
-msgstr "Hyperstorage Double Container"
+msgid "Hyper Double Container"
+msgstr "Hyper Double Container"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,DoubleInfo"
@@ -192,8 +192,8 @@ msgstr "Nothing yet"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,Half"
-msgid "Hyperstorage Half Container"
-msgstr "Hyperstorage Half Container"
+msgid "Hyper Half Container"
+msgstr "Hyper Half Container"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,HalfInfo"
@@ -487,8 +487,8 @@ msgstr "Side port"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,Silo"
-msgid "Hyperstorage Silo"
-msgstr "Hyperstorage Silo"
+msgid "Hyper Item Silo"
+msgstr "Hyper Item Silo"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,SiloInfo"
@@ -512,8 +512,8 @@ msgstr "south-west"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,Splitter"
-msgid "Hyperstorage Splitter Vault"
-msgstr "Hyperstorage Splitter Vault"
+msgid "Hyper Splitter Vault"
+msgstr "Hyper Splitter Vault"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,SplitterInfo"
@@ -522,8 +522,8 @@ msgstr "Holds 200 stacks. One belt in, four out."
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,Standard"
-msgid "Hyperstorage Container"
-msgstr "Hyperstorage Container"
+msgid "Hyper Container"
+msgstr "Hyper Container"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,StandardInfo"
@@ -537,8 +537,8 @@ msgstr "{0} (click to take it off the list)"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,Tall"
-msgid "Hyperstorage Tall Container"
-msgstr "Hyperstorage Tall Container"
+msgid "Hyper Tall Container"
+msgstr "Hyper Tall Container"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,TallInfo"
@@ -572,8 +572,8 @@ msgstr "last input tops up to 30%"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankFuel"
-msgid "Hyperstorage Fuel Silo"
-msgstr "Hyperstorage Fuel Silo"
+msgid "Hyper Fuel Silo"
+msgstr "Hyper Fuel Silo"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankFuelInfo"
@@ -582,8 +582,8 @@ msgstr "Holds 12,000 m³ of one fuel, from Fuel to Ionized Fuel, and refuses any
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankGas"
-msgid "Hyperstorage Gas Tank"
-msgstr "Hyperstorage Gas Tank"
+msgid "Hyper Gas Tank"
+msgstr "Hyper Gas Tank"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankGasInfo"
@@ -602,8 +602,8 @@ msgstr "WHEN EACH INPUT FILLS IT"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankLarge"
-msgid "Hyperstorage Large Tank"
-msgstr "Hyperstorage Large Tank"
+msgid "Hyper Large Tank"
+msgstr "Hyper Large Tank"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankLargeInfo"
@@ -612,8 +612,8 @@ msgstr "Holds 5,000 m³ of any fluid. Two pipes in, two out, each with a rule of
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankMulti"
-msgid "Hyperstorage Multi Tank"
-msgstr "Hyperstorage Multi Tank"
+msgid "Hyper Multi Tank"
+msgstr "Hyper Multi Tank"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankMultiInfo"
@@ -632,8 +632,8 @@ msgstr "Tank {0}"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankOil"
-msgid "Hyperstorage Oil Silo"
-msgstr "Hyperstorage Oil Silo"
+msgid "Hyper Oil Silo"
+msgstr "Hyper Oil Silo"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankOilInfo"
@@ -662,8 +662,8 @@ msgstr "keeps half for output 1"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankSilo"
-msgid "Hyperstorage Fluid Silo"
-msgstr "Hyperstorage Fluid Silo"
+msgid "Hyper Fluid Silo"
+msgstr "Hyper Fluid Silo"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankSiloInfo"
@@ -672,8 +672,8 @@ msgstr "Holds 50,000 m³ of any fluid. Two pipes in, three out, each with a rule
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankSmall"
-msgid "Hyperstorage Small Tank"
-msgstr "Hyperstorage Small Tank"
+msgid "Hyper Small Tank"
+msgstr "Hyper Small Tank"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankSmallInfo"
@@ -682,8 +682,8 @@ msgstr "Holds 400 m³ of any fluid, as much as the game's Fluid Buffer. One pipe
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankWater"
-msgid "Hyperstorage Water Tower"
-msgstr "Hyperstorage Water Tower"
+msgid "Hyper Water Tower"
+msgstr "Hyper Water Tower"
 
 #: HyperstorageTank.cpp
 msgctxt "Hyperstorage,TankWaterInfo"
@@ -707,8 +707,8 @@ msgstr "Top right"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,Vault"
-msgid "Hyperstorage Vault"
-msgstr "Hyperstorage Vault"
+msgid "Hyper Vault"
+msgstr "Hyper Vault"
 
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,VaultInfo"
