@@ -7,12 +7,14 @@
 #include "FGFactoryLegsComponent.h"
 #include "FGCharacterPlayer.h"
 #include "FGInventoryComponent.h"
+#include "FGInventoryLibrary.h"
 #include "FGPlayerController.h"
 #include "Hologram/FGStackableStorageHologram.h"
 #include "Hyperstorage.h"
 #include "HyperstorageParts.h"
 #include "Misc/ScopeLock.h"
 #include "Net/UnrealNetwork.h"
+#include "Patching/NativeHookManager.h"
 #include "TimerManager.h"
 #include "UObject/UnrealType.h"
 
@@ -23,7 +25,7 @@ const TCHAR *const Reject = TEXT("Reject0");
 /** Turned away items that may wait for a belt, for each input: more than a frame's worth at 240,000 a minute and 30 fps. */
 constexpr int32 WaitingRoom = 200;
 /** Two by two, on a 10 m wide end. */
-const TArray<FHyperstoragePort> Four = {{-250, 0}, {250, 0}, {-250, 400}, {250, 400}};
+const TArray<FHyperstoragePort> Four = {{-200, 0}, {200, 0}, {-200, 400}, {200, 400}}; // whole metres, 4 m apart, like the game's: GRID in make-models.py
 
 /** The stack itself, not a copy: the game keeps that function to its own classes and those made from them. */
 const FInventoryStack &StackAt(const UFGInventoryComponent &Inventory, int32 Slot)
@@ -134,7 +136,7 @@ AHyperstorageDouble::AHyperstorageDouble()
 {
     mDisplayName = NSLOCTEXT("Hyperstorage", "Double", "Hyper Double Container");
     mDescription = NSLOCTEXT("Hyperstorage", "DoubleInfo", "Holds 96 stacks. Low and wide: two belts in, two out, side by side.");
-    Shape(TEXT("Double"), 1000, 400, 8, 12, {{-250, 0}, {250, 0}}, {{-250, 0}, {250, 0}});
+    Shape(TEXT("Double"), 1000, 400, 8, 12, {{-200, 0}, {200, 0}}, {{-200, 0}, {200, 0}});
 }
 
 AHyperstorageVault::AHyperstorageVault()
@@ -163,7 +165,7 @@ AHyperstorageSilo::AHyperstorageSilo()
     mDisplayName = NSLOCTEXT("Hyperstorage", "Silo", "Hyper Item Silo");
     mDescription = NSLOCTEXT("Hyperstorage", "SiloInfo", "Holds 1,000,000 of a single item. Two belts in, two out.");
     SlotSize = 1000000;
-    Shape(TEXT("Silo"), 1000, 1600, 1, 1, {{-250, 0}, {250, 0}}, {{-250, 0}, {250, 0}}, 1000, 460); // SILO_GAUGE in make-models.py
+    Shape(TEXT("Silo"), 1000, 1600, 1, 1, {{-200, 0}, {200, 0}}, {{-200, 0}, {200, 0}}, 1000, 460); // SILO_GAUGE in make-models.py
     HyperstorageParts::Mesh(TEXT("SiloRing")); // loaded now, for ShowRing
 }
 
@@ -221,6 +223,58 @@ bool AHyperstorageContainer::Allows(TSubclassOf<UObject> Item, int32) const
     for (int32 Slot = 0; Storage && Slot < Storage->GetSizeLinear(); ++Slot)
         HyperstorageParts::StackAt(*Storage, Slot).Item.CachedStackSize = INDEX_NONE;
     return Rules.Keeps(Item);
+}
+
+void AHyperstorageContainer::GuardBigSlots()
+{
+#if !WITH_EDITOR
+    // The game takes the items out first, by one measure of the room, and puts them in by another: from a slot far bigger than a
+    // stack, what is between the two is gone. So put in first, a stack at most, and take out what went in.
+    static const auto Big = [](UFGInventoryComponent *From, const UFGInventoryComponent *To) {
+        const auto *Box = From && To && From != To && bGuardBigSlots ? Cast<AHyperstorageContainer>(From->GetOwner()) : nullptr;
+        return Box && Box->SlotSize && Box->HasAuthority() && !From->IsLocked() && !To->IsLocked();
+    };
+    static const auto Part = [](const FInventoryStack &Stack, int32 Items) {
+        FInventoryStack Result = Stack;
+        Result.NumItems = Items;
+        Result.Item.CachedStackSize = Result.CachedMaxStackSize = INDEX_NONE; // or the big slot's size goes along
+        return Result;
+    };
+    SUBSCRIBE_METHOD(UFGInventoryLibrary::MoveInventoryItem, [](auto &Scope, UFGInventoryComponent *From, const int32 FromSlot, UFGInventoryComponent *To, const int32 ToSlot) {
+        FInventoryStack Stack;
+        FInventoryStack There;
+        if (!Big(From, To) || !From->IsValidIndex(FromSlot) || !To->IsValidIndex(ToSlot) || !From->GetStackFromIndex(FromSlot, Stack) || !Stack.HasItems())
+            return;
+        const TSubclassOf<UFGItemDescriptor> Item = Stack.Item.GetItemClass();
+        const int32 Room = To->GetSlotSize(ToSlot, Item);
+        const bool bOther = To->GetStackFromIndex(ToSlot, There) && There.HasItems() && There.Item.GetItemClass() != Item;
+        if (bOther && Stack.NumItems <= Room)
+            return; // the game swaps the two
+        const int32 Items = bOther ? 0 : FMath::Min(Stack.NumItems, Room - (There.HasItems() ? There.NumItems : 0));
+        const int32 Added = Items > 0 ? To->AddStackToIndex(ToSlot, Part(Stack, Items), true, From) : 0;
+        if (Added > 0)
+            From->RemoveFromIndex(FromSlot, Added, To);
+        Scope.Override(!bOther);
+    });
+    SUBSCRIBE_METHOD(UFGInventoryLibrary::GrabAllItemsFromInventory, [](auto &Scope, UFGInventoryComponent *From, UFGInventoryComponent *To, TSubclassOf<UFGItemDescriptor> Only) {
+        if (!Big(From, To))
+            return;
+        for (int32 Slot = 0; Slot < From->GetSizeLinear(); ++Slot)
+        {
+            FInventoryStack Stack;
+            while (From->GetStackFromIndex(Slot, Stack) && Stack.HasItems() && (!Only || Stack.Item.GetItemClass() == Only))
+            {
+                const int32 Items = FMath::Min(Stack.NumItems, FMath::Max(1, UFGItemDescriptor::GetStackSize(Stack.Item.GetItemClass())));
+                const int32 Added = To->AddStack(Part(Stack, Items), true);
+                if (Added > 0)
+                    From->RemoveFromIndex(Slot, Added, To);
+                if (Added < Items)
+                    break;
+            }
+        }
+        Scope.Override(true);
+    });
+#endif
 }
 
 void AHyperstorageContainer::PostSerializedFromBlueprint(bool bInDesigner)

@@ -554,10 +554,32 @@ def oil_stair(r):
         rod(p, p + UP * 92, 3, "chrome", 8)
     for a in (b0 + 2, b1 - 2):
         rod(polar(r - 4, a, top - 110), polar(far - 8, a, top - 12), 6, "steel", 8)
-    put(lambda: (box((r - 42, 0, 878), (34, 110, 32), "secondary", 2), stick("panel", "tread", (r - 42, 0, 894), UP, (28, 100), (0, 1, 0))), middle)
+    put(roof_ladder, middle)
     for i in range(3):  # up onto the base, whose corner is cut there
         put(lambda: (box((CORNER + 15 + i * 30, 0, (76 - (i + 1) * 19) / 2), (32, 130, 76 - (i + 1) * 19), "secondary", 2),
                      stick("panel", "tread", (CORNER + 16 + i * 30, 0, 76 - (i + 1) * 19), UP, (24, 118), (0, 1, 0))), 225)
+
+
+ROOF = (OIL_WALL - 30, 921), (215, 857)  # the ladder from the rim, where the stair comes over it, to the middle of the roof
+
+
+def roof_ladder_z(q):
+    (q0, z0), (q1, z1) = ROOF
+    return z1 + (z0 - z1) * (q - q1) / (q0 - q1)
+
+
+def roof_ladder():
+    """The ladder that rides on a floating roof: its head on the rim, its foot on wheels."""
+    (q0, z0), (q1, z1) = ROOF
+    for s in (-1, 1):
+        rod((q1, s * 48, z1), (q0, s * 48, z0), 5, "amber", 8)
+        turned([lathe(0, 0, [(0, -4), (11, -4), (11, 4), (0, 4)], "rubber", 20)], Matrix.Translation((q1 + 6, s * 59, z1)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
+        box((q0 + 2, s * 48, z0 - 4), (12, 18, 16), "steel", 2)
+    rod((q1 + 6, -62, z1), (q1 + 6, 62, z1), 3, "steel", 8)
+    n = 15
+    for i in range(n):
+        q = q1 + 22 + (q0 - q1 - 36) * i / (n - 1)
+        box((q, 0, roof_ladder_z(q)), (13, 92, 5), "grey", 1)
 
 
 def blocked(boxes, at, feet, wide=50, step=45, tall=176):
@@ -577,7 +599,7 @@ def check_stair(boxes):
     path = [(polar(q, 225), 0) for q in range(1200, 1040, -10)] + [(polar(q, 225), 57) for q in range(960, 850, -10)]
     path += [(polar(850 + (lane - 850) * t / 10, 225 + (a0 + 3 - 225) * t / 10), 76) for t in range(11)]
     path += [(polar(lane, stair_step(i)[0]), stair_step(i)[1]) for i in range(n)]
-    path += [(polar(lane, a1 + (middle - a1) * t / 5), 926) for t in range(6)] + [(polar(q, middle), 926 if q > OIL_WALL - 26 else 894 if q > OIL_WALL - 77 else 862) for q in range(int(lane), 540, -6)]  # 894: the step inside
+    path += [(polar(lane, a1 + (middle - a1) * t / 5), 926) for t in range(6)] + [(polar(q, middle), 926 if q > ROOF[0][0] else roof_ladder_z(q)) for q in range(int(lane), 230, -6)]
     for at, feet in path:
         hit = blocked(boxes, at, feet)
         assert not hit, "the stair is blocked at %s, %d up, by %s" % (at.to_tuple(0), feet, hit)
@@ -596,7 +618,7 @@ def stair_solid():
             out.append(block(787, 794, a + (a0 - a1) / n / 2, z, z + 98, 54))
     middle = (b0 + b1) / 2
     out += [block(r + 20, 794, middle, top - 14, top, 142), block(787, 794, middle, top, top + 96, 152), block(r + 24, 794, b0, top, top + 96, 7),
-            block(r - 59, r - 25, middle, 862, 894, 110)]
+            *(block(q, q + 59, middle, 836, roof_ladder_z(q + 29) + 3, 108) for q in range(ROOF[1][0], ROOF[0][0] - 30, 58))]
     out += [block(CORNER + i * 30 - 1, CORNER + i * 30 + 31, 225, 0, 76 - (i + 1) * 19, 130) for i in range(3)]
     return out + [b for b in hoop(r + 19, r + 25, top, top + 96, 48) if not b0 < b[3] < b1 + 4]
 
@@ -629,12 +651,6 @@ def oil():
     lathe(0, 0, [(0, 832), (160, 832), (150, 868), (0, 868)], "steel", 48)
     lathe(0, 0, [(0, 866), (100, 866), (96, 874), (0, 874)], "primary", 48)
     handwheel((0, 0, 874), UP, 46)
-    before = meshes()  # the ladder that rides on it
-    for s in (-1, 1):
-        rod((0, s * 30, 0), (420, s * 30, 0), 5, "amber", 8)
-    for i in range(15):
-        rod((14 + i * 28, -30, 0), (14 + i * 28, 30, 0), 3, "chrome", 6)
-    turned(meshes() - before, Matrix.Rotation(math.radians(171), 4, "Z") @ Matrix.Translation((r - 30, 0, 960)) @ Matrix.Rotation(math.radians(180 - 13), 4, "Y"))
     rail(r + 22, 926, 28, STAIR[3:])
     oil_stair(r)
     for a, out, reach, wall, off in PORTS["Oil"]:
@@ -868,13 +884,13 @@ def gas():
 
 
 BUILD = {"Small": small, "Large": large, "Silo": silo, "Multi": multi, "Oil": oil, "Fuel": fuel, "Water": water, "Gas": gas}
-# name: direction, whether out, how far from the middle it ends, where its housing starts, and how far to the side. In HyperstorageTank.cpp too.
+# name: direction, whether out, how far from the middle it ends, where its housing starts, and how far to the side (whole metres). In HyperstorageTank.cpp too.
 PORTS = {"Small": [(270, False, 245, 60, 0), (90, True, 245, 60, 0)],
          "Large": [(a, out, 495, 200, 0) for a, out in ((270, False), (180, False), (90, True), (0, True))],
-         "Silo": [(a, out, 795, 500, off) for a, out in ((270, False), (90, True)) for off in (-270, 270)] + [(0, True, 795, 500, 0)],
-         "Multi": [(270 if sy < 0 else 90, False, 595, 400, 272 * (sx if sy < 0 else -sx)) for sx, sy in CORNERS]
-         + [(0 if sx > 0 else 180, True, 595, 400, 272 * (sy if sx > 0 else -sy)) for sx, sy in CORNERS],
-         "Fuel": [(a, out, 795, 420, off) for a, out in ((270, False), (90, True)) for off in (-150, 150)],
+         "Silo": [(a, out, 795, 500, off) for a, out in ((270, False), (90, True)) for off in (-200, 200)] + [(0, True, 795, 500, 0)],
+         "Multi": [(270 if sy < 0 else 90, False, 595, 400, 300 * (sx if sy < 0 else -sx)) for sx, sy in CORNERS]
+         + [(0 if sx > 0 else 180, True, 595, 400, 300 * (sy if sx > 0 else -sy)) for sx, sy in CORNERS],
+         "Fuel": [(a, out, 795, 420, off) for a, out in ((270, False), (90, True)) for off in (-200, 200)],
          "Water": [(a, a != 270, 595, 120, 0) for a in (270, 90, 0, 180)], "Gas": [(a, a != 270, 595, 120, 0) for a in (270, 90, 0, 180)]}
 PORTS["Oil"] = PORTS["Silo"]
 

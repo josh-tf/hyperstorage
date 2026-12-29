@@ -52,6 +52,10 @@ class HYPERSTORAGE_API AHyperstorageContainer : public AFGBuildableStorage
     static constexpr int32 FillSteps = 20;
     static uint8 FillOf(const UFGInventoryComponent &Inventory);
 
+    /** Makes the game's own ways of dragging out of a big slot take what fits and leave the rest. Off only while testing. */
+    static void GuardBigSlots();
+    static inline bool bGuardBigSlots = true;
+
   protected:
     /** In cm. Belts join 1 m inside each end, as on the game's containers (Length 1000). GaugeBase is where the fill bars start. */
     void Shape(const TCHAR *Model, float Width, float Height, int32 Columns, int32 Rows, const TArray<FHyperstoragePort> &Inputs, const TArray<FHyperstoragePort> &Outputs,

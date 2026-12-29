@@ -28,7 +28,16 @@ void PlaceAll(bool bInTab);
 #endif
 
 DEFINE_LOG_CATEGORY(LogHyperstorage);
-IMPLEMENT_MODULE(FDefaultGameModuleImpl, Hyperstorage)
+
+class FHyperstorageModule : public FDefaultGameModuleImpl
+{
+    virtual void StartupModule() override
+    {
+        FDefaultGameModuleImpl::StartupModule();
+        AHyperstorageContainer::GuardBigSlots();
+    }
+};
+IMPLEMENT_MODULE(FHyperstorageModule, Hyperstorage)
 
 namespace HyperstorageSetup
 {
