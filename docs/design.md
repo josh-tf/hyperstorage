@@ -39,7 +39,7 @@ clearance is 5 x 11 m; ports are at its two ends, at 1 m and 5 m up.
 | Vault | 10 x 10 x 8 | 4 / 4 | 200 | two Industrials side by side |
 | Splitter Vault | 10 x 10 x 8 | 1 / 4 | 200 | |
 | Collector Vault | 10 x 10 x 8 | 4 / 1 | 200 | |
-| Silo | 10 x 10 x 16 | 2 / 2 | one item, 1,000,000 | |
+| Item Silo | 10 x 10 x 16 | 2 / 2 | one item, 1,000,000 | |
 
 **Every size also has a reject port**: one more output, on the floor in the middle of the +X side, not
 counted in the table. It is set to Leftovers from the start, so even the 1 / 1 sizes can turn items away. Like any output it can

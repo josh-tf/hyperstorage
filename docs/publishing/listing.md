@@ -7,7 +7,7 @@ Unofficial Satisfactory mod: storage containers in eight sizes and eight fluid t
 
 **Rules for every port.**
 
-Storage containers in eight sizes, from half a container to a Silo that holds a million of one item. Each can sort, filter and limit what goes through it. And eight fluid tanks, up to 50,000 m³, with a rule for every pipe.
+Storage containers in eight sizes, from half a container to an Item Silo that holds a million of one item. Each can sort, filter and limit what goes through it. And eight fluid tanks, up to 50,000 m³, with a rule for every pipe.
 
 ## Get started
 
@@ -17,7 +17,7 @@ Storage containers in eight sizes, from half a container to a Silo that holds a 
 
 <img alt="Half, Standard, Tall, Double and Vault, to scale" src="https://raw.githubusercontent.com/josh-tf/hyperstorage/main/docs/media/lineup-standard.png" width="860">
 
-<img alt="Splitter Vault, Collector Vault and Silo, to scale" src="https://raw.githubusercontent.com/josh-tf/hyperstorage/main/docs/media/lineup-specialty.png" width="860">
+<img alt="Splitter Vault, Collector Vault and Item Silo, to scale" src="https://raw.githubusercontent.com/josh-tf/hyperstorage/main/docs/media/lineup-specialty.png" width="860">
 
 | Container | Size (m) | Belts in / out | Holds |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Storage containers in eight sizes, from half a container to a Silo that holds a 
 | Vault | 10 x 10 x 8 | 4 / 4 | 200 stacks |
 | Splitter Vault | 10 x 10 x 8 | 1 / 4 | 200 stacks |
 | Collector Vault | 10 x 10 x 8 | 4 / 1 | 200 stacks |
-| Silo | 10 x 10 x 16 | 2 / 2 | 1,000,000 of one item |
+| Item Silo | 10 x 10 x 16 | 2 / 2 | 1,000,000 of one item |
 
 The game's Storage Container holds 24 stacks and its Industrial one 48. Every size also has a **side port**, one more output that gives Leftovers until you change it.
 
@@ -88,7 +88,7 @@ Build a Small Tank, Large Tank, Fluid Silo or Multi Tank on top of another of it
 | Standard | 15 Steel Beam, 15 Steel Pipe |
 | Tall, Double | 30 Steel Beam, 30 Steel Pipe |
 | Vault, Splitter Vault, Collector Vault | 60 Steel Beam, 60 Steel Pipe, 40 Concrete |
-| Silo | 150 Steel Beam, 100 Steel Pipe, 100 Concrete |
+| Item Silo | 150 Steel Beam, 100 Steel Pipe, 100 Concrete |
 | Small Tank | 10 Steel Beam, 10 Steel Pipe, 5 Copper Sheet |
 | Large Tank | 40 Steel Beam, 40 Steel Pipe, 30 Copper Sheet |
 | Fluid Silo | 200 Steel Beam, 150 Steel Pipe, 150 Copper Sheet |

@@ -202,28 +202,28 @@ void AHyperstorageTank::Shape(const TCHAR *Kind, const FVector &Size, float Hold
 
 AHyperstorageTankSmall::AHyperstorageTankSmall()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "TankSmall", "Hyperstorage Small Tank");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "TankSmall", "Hyper Small Tank");
     mDescription = NSLOCTEXT("Hyperstorage", "TankSmallInfo", "Holds 400 m³ of any fluid, as much as the game's Fluid Buffer. One pipe in, one out, each with a rule of its own.");
     StackHeight = 700;
     Shape(TEXT("Small"), FVector(500, 500, 650), 400, 318, 10, {{270, 245, 0}}, {{90, 245, 0}});
 }
 AHyperstorageTankLarge::AHyperstorageTankLarge()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "TankLarge", "Hyperstorage Large Tank");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "TankLarge", "Hyper Large Tank");
     mDescription = NSLOCTEXT("Hyperstorage", "TankLargeInfo", "Holds 5,000 m³ of any fluid. Two pipes in, two out, each with a rule of its own.");
     StackHeight = 1300;
     Shape(TEXT("Large"), FVector(1000, 1000, 1250), 5000, 330, 12, {{270, 495, 0}, {180, 495, 0}}, {{90, 495, 0}, {0, 495, 0}});
 }
 AHyperstorageTankSilo::AHyperstorageTankSilo()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "TankSilo", "Hyperstorage Fluid Silo");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "TankSilo", "Hyper Fluid Silo");
     mDescription = NSLOCTEXT("Hyperstorage", "TankSiloInfo", "Holds 50,000 m³ of any fluid. Two pipes in, three out, each with a rule of its own.");
     StackHeight = 2500;
     Shape(TEXT("Silo"), FVector(1600, 1600, 2430), 50000, 345, 20, {{270, 795, -270}, {270, 795, 270}}, {{90, 795, -270}, {90, 795, 270}, {0, 795, 0}});
 }
 AHyperstorageTankMulti::AHyperstorageTankMulti()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "TankMulti", "Hyperstorage Multi Tank");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "TankMulti", "Hyper Multi Tank");
     mDescription = NSLOCTEXT("Hyperstorage", "TankMultiInfo", "Four numbered tanks on one base. Each holds 1,250 m³ of a fluid of its own, with one pipe in and one out.");
     StackHeight = 1300;
     Shape(TEXT("Multi"), FVector(1200, 1200, 1220), 1250, 330, 12, {{270, 595, -272, 0}, {270, 595, 272, 1}, {90, 595, -272, 2}, {90, 595, 272, 3}},
@@ -231,28 +231,28 @@ AHyperstorageTankMulti::AHyperstorageTankMulti()
 }
 AHyperstorageTankOil::AHyperstorageTankOil()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "TankOil", "Hyperstorage Oil Silo");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "TankOil", "Hyper Oil Silo");
     mDescription = NSLOCTEXT("Hyperstorage", "TankOilInfo", "Holds 25,000 m³ of Crude Oil or Heavy Oil Residue, and refuses anything else. Two pipes in, three out.");
     KindNames = HyperstorageTanks::Oils;
     Shape(TEXT("Oil"), FVector(1600, 1600, 1000), 25000, 345, 10, {{270, 795, -270}, {270, 795, 270}}, {{90, 795, -270}, {90, 795, 270}, {0, 795, 0}});
 }
 AHyperstorageTankFuel::AHyperstorageTankFuel()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "TankFuel", "Hyperstorage Fuel Silo");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "TankFuel", "Hyper Fuel Silo");
     mDescription = NSLOCTEXT("Hyperstorage", "TankFuelInfo", "Holds 12,000 m³ of one fuel, from Fuel to Ionized Fuel, and refuses anything else. Two pipes in, two out.");
     KindNames = HyperstorageTanks::Fuels;
     Shape(TEXT("Fuel"), FVector(950, 1600, 950), 12000, 313, 10, {{270, 795, -150}, {270, 795, 150}}, {{90, 795, -150}, {90, 795, 150}}, 1, false);
 }
 AHyperstorageTankWater::AHyperstorageTankWater()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "TankWater", "Hyperstorage Water Tower");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "TankWater", "Hyper Water Tower");
     mDescription = NSLOCTEXT("Hyperstorage", "TankWaterInfo", "Holds 10,000 m³ of Water and lifts it 40 m without a pump. One pipe in, three out.");
     KindNames = HyperstorageTanks::Waters;
     Shape(TEXT("Water"), FVector(1200, 1200, 2430), 10000, 1600, 40, {{270, 595, 0}}, {{90, 595, 0}, {0, 595, 0}, {180, 595, 0}});
 }
 AHyperstorageTankGas::AHyperstorageTankGas()
 {
-    mDisplayName = NSLOCTEXT("Hyperstorage", "TankGas", "Hyperstorage Gas Tank");
+    mDisplayName = NSLOCTEXT("Hyperstorage", "TankGas", "Hyper Gas Tank");
     mDescription = NSLOCTEXT("Hyperstorage", "TankGasInfo", "Holds 10,000 m³ of Nitrogen Gas, and refuses anything else. One pipe in, three out.");
     KindNames = HyperstorageTanks::Nitrogen;
     Shape(TEXT("Gas"), FVector(1200, 1200, 1400), 10000, 578, 10, {{270, 595, 0}}, {{90, 595, 0}, {0, 595, 0}, {180, 595, 0}});
