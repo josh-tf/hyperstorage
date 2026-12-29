@@ -10,7 +10,7 @@ METAL = {"chrome": 1, "steel": .85, "grey": .8, "plate": 1, "game": .8}
 ROUGH = {"chrome": .22, "steel": .42, "grey": .45, "primary": .38, "secondary": .45, "rubber": .8, "floor": .85, "plate": .3, "visor": .08}
 
 
-EXPORTS = Path(__file__).resolve().parents[1] / "vanilla/Exports/FactoryGame/Content/FactoryGame"
+EXPORTS = next(p for p in (up / "vanilla/Exports/FactoryGame/Content/FactoryGame" for up in Path(__file__).resolve().parents) if p.exists())  # from a worktree too
 
 
 def sheet(m, name, kind="Non-Color"):
