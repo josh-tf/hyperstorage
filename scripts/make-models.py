@@ -22,7 +22,7 @@ sys.path[:0] = [str(next(p for p in (up / "tools/blender-parts" for up in ROOT.p
 from parts import *  # noqa: E402,F403
 
 # name: width, height, half depth of the body, bays along the side, input and output (x, floor z)
-GRID = [(x, z) for z in (0, 400) for x in (-250, 250)]
+GRID = [(x, z) for z in (0, 400) for x in (-200, 200)]  # whole metres, 4 m apart, like the game's: or belts can't run straight on its grid
 ONE = [(0, 0)]
 SIZES = {
     "Half": (490, 386, 190, 1, ONE, ONE),
@@ -400,7 +400,7 @@ def end(shell, ports, out):
             t = (k + .5) / n
             bolt((px + (qx - px) * t, -440, pz + (qz - pz) * t), (0, -1, 0), 4.5)
     for x, floor in ports:
-        cell0, cell1 = max(-w, x - 209), min(w, x + 209)
+        cell0, cell1 = (max(-w, x - 209), min(w, x + 209)) if x == 0 else (-6 if x > 0 else -w, 6 if x < 0 else w)  # paired: from the post to the frame
         roof_z = min(hi, floor + 386 - 34)
         # The wall behind, in four pieces so the tunnel stays open.
         z = floor + 182
@@ -414,8 +414,8 @@ def end(shell, ports, out):
         box((x, -394, floor + 316), (210, 12, 74), "secondary", 0)
         box((x, -394, floor + (48 if floor else 66)), (210, 12, 76 if floor else 40), "secondary", 0)
         port(x, floor, out, False, shell.back)
-        for s in (-1, 1):
-            a, b = sorted((x + s * 139, x + s * 205))
+        for s in (-1, 1) if x == 0 else (1 if x > 0 else -1,):  # paired: outside only, the post fills the middle
+            a, b = sorted((x + s * 139, x + s * (205 if x == 0 else 252)))
             c = (a + b) / 2
             box((c, -404, floor + 262), (b - a, 14, 74), "primary", 3)
             for i in range(4):
@@ -431,11 +431,11 @@ def end(shell, ports, out):
                 bolt((c + d * 24, -411, floor + 102), (0, -1, 0), 3)
                 bolt((c + d * 25, -411, floor + 292), (0, -1, 0), 2.6)
     if len(holes) > 1:  # a post between columns, a beam between rows
-        prism([(-34, -388), (-34, -412), (-22, -426), (22, -426), (34, -412), (34, -388)], LOW + 30, hi, "steel", 2, 3)
-        box((0, -426, (LOW + hi) / 2), (24, 6, hi - LOW - 120), "primary", 2)
+        prism([(-58, -388), (-58, -412), (-46, -426), (46, -426), (58, -412), (58, -388)], LOW + 30, hi, "steel", 2, 3)
+        box((0, -426, (LOW + hi) / 2), (62, 6, hi - LOW - 120), "primary", 2)
         for z in range(110, int(hi) - 20, 90):
             for d in (-1, 1):
-                bolt((d * 17, -426, z), (0, -1, 0), 3)
+                bolt((d * 39, -426, z), (0, -1, 0), 3)
     if shell.top > 500 and shell.w > 300 and ports == ONE:
         blank(shell, out)
     if any(f for _, f in ports) or ports == ONE and shell.top > 500:
@@ -770,7 +770,7 @@ def model(name):
         for s in (-1, 1):
             a, b = sorted((s * deep, s * inner))
             prism([(x if x < 0 else -106, z) for x, z in shell.outline(24)], a, b, "rubber", 1, 0)
-            prism([(x, max(z, 290)) for x, z in shell.outline(24)[2:7]], a, b, "rubber", 1, 0)
+            prism([(x, max(z, 290)) for x, z in shell.outline(25)[2:7]], a, b, "rubber", 1, 0)  # 1 inside the other, or their tops flicker
     middle = min(deep, 106)
     prism([(min(x, side - 1), z) for x, z in shell.outline(24)], -middle, middle, "rubber", 1, 0)
     edges = [-inner + i * 2 * inner / bays for i in range(bays + 1)]

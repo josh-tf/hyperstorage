@@ -127,7 +127,7 @@ silo tank. A size is a row in a table: width, bays, height, ports. A ninth size 
   other mods; trim the Vault if the game test shows a cost.
 
 ### Fixed by the game
-- Ports at the vanilla spots: 1 m and 5 m up, 4 m from the middle; on 10 m wide sizes 2.5 m either side of the middle.
+- Ports at the vanilla spots: 1 m and 5 m up, 4 m from the middle; on 10 m wide sizes 2 m either side of the middle. To the side always whole metres, as the grid is 1 m (tanks too).
 - Flat top and a stacking height that matches vanilla's 4 m and 8 m, so they stack with vanilla containers.
 - Nothing wider than the footprint: two side by side must not overlap.
 - Collision follows what shows (`boxes` in make-models.py, `solid` in tanks.py: also collars, ladders, wall pipes and gauges): monitors are placed on it, and sink in or tilt where it is off.

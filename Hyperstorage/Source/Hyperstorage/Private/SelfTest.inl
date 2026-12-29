@@ -36,7 +36,7 @@ struct FHyperstorageSelfTest
         /** Plates it holds. */
         int32 Room() const { return Slots == 1 ? 1000000 : Slots * 200; }
         /** Where a port is: x, and the height of its floor. One alone is in the middle; a narrow container's two are one above the other. */
-        FVector At(int32 Index, int32 Of) const { return Of == 1 ? FVector::ZeroVector : Width < 600 ? FVector(0, 0, Index * 400) : FVector(Index % 2 ? 250 : -250, 0, Index / 2 * 400); }
+        FVector At(int32 Index, int32 Of) const { return Of == 1 ? FVector::ZeroVector : Width < 600 ? FVector(0, 0, Index * 400) : FVector(Index % 2 ? 200 : -200, 0, Index / 2 * 400); }
     };
 #define HYPERSTORAGE_SIZE(Name) AHyperstorage##Name::StaticClass(), UHyperstorage##Name##Recipe::StaticClass()
     const TArray<FSize> Sizes = {{HYPERSTORAGE_SIZE(Half), 500, 500, 400, 24, 1, 1},        {HYPERSTORAGE_SIZE(Standard), 500, 1000, 400, 48, 1, 1},
@@ -51,6 +51,8 @@ struct FHyperstorageSelfTest
         ++(bPass ? Passes : Failures);
         UE_LOG(LogHyperstorage, Display, TEXT("SELFTEST %s: %s"), bPass ? TEXT("pass") : TEXT("FAIL"), *What);
     }
+    /** Buildings snap to whole metres, so a port must be a whole number of them to the side or no belt meets it straight. */
+    static bool OnGrid(const FVector &Side) { return Side.GridSnap(100.).Equals(Side, .1); }
     void Later(float Seconds, TFunction<void()> Then)
     {
         FTimerHandle Timer;
@@ -144,6 +146,7 @@ struct FHyperstorageSelfTest
                             FMath::IsNearlyEqual(Place.Z, At.Z + 100, 1.) && (Mine->GetComponentLocation() - Each->GetActorLocation() - Off).Equals(Place, .5);
                 }
                 Check(bMet, FString::Printf(TEXT("%s of %s is where the game has one"), *Port, *Size.Class->GetName()));
+                Check(OnGrid(FVector(Off.X, 0, 0)), FString::Printf(TEXT("%s of %s is on the grid"), *Port, *Size.Class->GetName()));
             };
             for (int32 Index = 0; Index < Size.In; ++Index)
                 Same(true, Index, Size.In);
@@ -502,7 +505,7 @@ struct FHyperstorageSelfTest
         const int32 Outputs = New.Box->GetOutputs().Num() - 1;
         for (int32 Index = 0; Index < Outputs; ++Index)
         {
-            New.To.Add(Build<AFGBuildableStorage>(Mk1, At + (Outputs == 4 ? FVector(Index % 2 ? 250 : -250, 0, Index / 2 * 400) : FVector::ZeroVector) + FVector(0, 2000, 0)));
+            New.To.Add(Build<AFGBuildableStorage>(Mk1, At + (Outputs == 4 ? FVector(Index % 2 ? 200 : -200, 0, Index / 2 * 400) : FVector::ZeroVector) + FVector(0, 2000, 0)));
             Belt(New.Box->GetOutputs()[Index], Port(New.To.Last(), TEXT("Input0")));
         }
         if (bSide)
@@ -662,6 +665,48 @@ struct FHyperstorageSelfTest
             Box->Destroy();
             Bag->Destroy();
         }
+    }
+    /** Every way a Silo's one big stack comes out by hand. Whatever fits moves, the rest stays: nothing may go missing. */
+    void OutByHand()
+    {
+        const FVector At = Base + FVector(0, 74000, 0);
+        using FBag = UFGInventoryComponent;
+        const TPair<const TCHAR *, TFunction<void(FBag *, FBag *)>> Ways[] = {
+            {TEXT("dragged to an empty slot"), [](FBag *From, FBag *To) { UFGInventoryLibrary::MoveInventoryItem(From, 0, To, 3); }},
+            {TEXT("dragged onto the same item"), [this](FBag *From, FBag *To) { To->AddStackToIndex(3, FInventoryStack(50, Plate)); UFGInventoryLibrary::MoveInventoryItem(From, 0, To, 3); }},
+            {TEXT("dragged onto a full stack"), [this](FBag *From, FBag *To) { To->AddStackToIndex(3, FInventoryStack(200, Plate)); UFGInventoryLibrary::MoveInventoryItem(From, 0, To, 3); }},
+            {TEXT("dragged onto another item"), [this](FBag *From, FBag *To) { To->AddStackToIndex(3, FInventoryStack(50, Wire)); UFGInventoryLibrary::MoveInventoryItem(From, 0, To, 3); }},
+            {TEXT("all of it"), [](FBag *From, FBag *To) { UFGInventoryLibrary::GrabAllItemsFromInventory(From, To); }},
+            {TEXT("all of the item"), [this](FBag *From, FBag *To) { UFGInventoryLibrary::GrabAllItemsFromInventory(From, To, Plate); }},
+            {TEXT("clicked"), [](FBag *From, FBag *To) { FInventoryStack Stack; From->GetStackFromIndex(0, Stack); From->RemoveFromIndex(0, To->AddStack(Stack, true), To); }},
+            {TEXT("split"), [this](FBag *From, FBag *) { if (From->CanSplitStackAtIdx(0)) From->SplitStackAtIdx(0, From->GetNumItems(Plate) / 2); }},
+            {TEXT("sorted"), [](FBag *From, FBag *) { From->SortInventory(); }}};
+        // Without the guard first: only written down, to see what the game does by itself.
+        for (const bool bGuard : {false, true})
+        for (const int32 Items : {1000000, 1000, 200})
+            for (const auto &Way : Ways)
+            {
+                AHyperstorageContainer::bGuardBigSlots = bGuard;
+                auto *Box = Build<AHyperstorageContainer>(AHyperstorageSilo::StaticClass(), At);
+                auto *Bag = Build<AFGBuildableStorage>(Mk1, At + FVector(3000, 0, 0));
+                FBag *From = Box->GetStorageInventory(), *To = Bag->GetStorageInventory();
+                // The first stack by hand, as a player's remembers its size.
+                Fill(Bag, 1);
+                UFGInventoryLibrary::MoveInventoryItem(To, 0, From, 0);
+                From->AddStack(FInventoryStack(Items - Count(Box), Plate), true);
+                const int32 Before = Count(Box);
+                To->Empty();
+                Way.Value(From, To);
+                const int32 Had = Way.Key == Ways[1].Key ? 50 : Way.Key == Ways[2].Key ? 200 : 0, Wires = From->GetNumItems(Wire) + To->GetNumItems(Wire);
+                const bool bAll = Before == Items && Count(Box) + Count(Bag) == Items + Had && Wires == (Way.Key == Ways[3].Key ? 50 : 0);
+                const FString What = FString::Printf(TEXT("Silo of %d, %s: %d left, %d taken"), Before, Way.Key, Count(Box), Count(Bag) - Had);
+                if (bGuard)
+                    Check(bAll && (Way.Key != Ways[0].Key || Count(Bag) == FMath::Min(Items, 200)), What);
+                else
+                    UE_LOG(LogHyperstorage, Display, TEXT("SELFTEST unguarded %s: %s"), bAll ? TEXT("kept all") : TEXT("LOST SOME"), *What);
+                Box->Destroy();
+                Bag->Destroy();
+            }
     }
     /** Two Vaults joined port to port, no belts: how fast the rules are. */
     void Speed()
@@ -884,6 +929,7 @@ struct FHyperstorageSelfTest
             for (const UHyperstoragePipePort *Port : All)
             {
                 const FVector Place = Port->GetComponentLocation() - Tank->GetActorLocation(), Way = Port->GetForwardVector();
+                Check(OnGrid((Place - Way * FVector::DotProduct(Place, Way)) * FVector(1, 1, 0)), FString::Printf(TEXT("%s: %s is on the grid"), *Name, *Port->GetName()));
                 const double Out = FVector::DotProduct(Place, Way), Edge = FMath::Abs(Way.X) > .5 ? Kind.Width / 2 : Kind.Length / 2;
                 const UStaticMeshComponent *Light = Part(Tank, *(Port->GetName() + TEXT("Light")));
                 const FVector Off = Light ? Light->Bounds.Origin - Port->GetComponentLocation() : FVector::ZeroVector;
@@ -1145,6 +1191,7 @@ struct FHyperstorageSelfTest
         Test->Frames();
         Test->RulesAtOnce();
         Test->ByHand();
+        Test->OutByHand();
         Test->Speed();
         Test->SetCases();
         Test->SetGauges();
