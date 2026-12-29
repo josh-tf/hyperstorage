@@ -61,6 +61,7 @@ class HYPERSTORAGE_API AHyperstorageContainer : public AFGBuildableStorage
     void Shape(const TCHAR *Model, float Width, float Height, int32 Columns, int32 Rows, const TArray<FHyperstoragePort> &Inputs, const TArray<FHyperstoragePort> &Outputs,
                float Length = 1000, float GaugeBase = 103); // GAUGE in make-models.py
 
+    virtual void OnSkinCustomizationApplied_Implementation(TSubclassOf<class UFGFactoryCustomizationDescriptor_Skin> Skin) override;
     virtual void Factory_CollectInput_Implementation() override;
     virtual bool Factory_PeekOutput_Implementation(const class UFGFactoryConnectionComponent *Port, TArray<FInventoryItem> &Items, TSubclassOf<UFGItemDescriptor> Type) const override;
     virtual bool Factory_GrabOutput_Implementation(class UFGFactoryConnectionComponent *Port, FInventoryItem &Item, float &Offset, TSubclassOf<UFGItemDescriptor> Type) override;
@@ -109,8 +110,12 @@ class HYPERSTORAGE_API AHyperstorageContainer : public AFGBuildableStorage
 
     UPROPERTY(ReplicatedUsing = ShowFill)
     uint8 Fill = 0;
+
+  protected:
     UPROPERTY(VisibleAnywhere)
     TObjectPtr<class UFGColoredInstanceMeshProxy> Body;
+
+  private:
     /** All the fill bars in one mesh, scaled from its foot. */
     UPROPERTY(VisibleAnywhere)
     TObjectPtr<class UStaticMeshComponent> Gauge;

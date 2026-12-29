@@ -293,7 +293,7 @@ void AHyperstorageTank::BeginPlay()
 
 void AHyperstorageTank::ShowFrame()
 {
-    HyperstorageParts::ShowFrame(*this, Frame, StackHeight, GetClass(), Model + TEXT("Frame"));
+    HyperstorageParts::ShowFrame(*this, *Body, Frame, StackHeight, GetClass(), Model + TEXT("Frame"));
 }
 
 const AHyperstorageTank *AHyperstorageTankHologram::Below(const FHitResult &Hit) const
@@ -562,6 +562,16 @@ bool AHyperstorageTank::PasteSettings_Implementation(UFGFactoryClipboardSettings
     else if (Copy)
         AskForRules(Copy->Rules, Player);
     return Copy != nullptr;
+}
+
+/** As the containers; the fluid's colour goes with the rest. */
+void AHyperstorageTank::OnSkinCustomizationApplied_Implementation(TSubclassOf<UFGFactoryCustomizationDescriptor_Skin> Skin)
+{
+    Super::OnSkinCustomizationApplied_Implementation(Skin);
+    if (!HasActorBegunPlay())
+        return;
+    ShowRules();
+    ShowLevels();
 }
 
 /** Each port's light: white when always open, cyan for a level or batches, amber for an output above a level, dark when off. */

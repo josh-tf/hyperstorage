@@ -178,7 +178,7 @@ void AHyperstorageSilo::BeginPlay()
 
 void AHyperstorageSilo::ShowRing()
 {
-    HyperstorageParts::ShowFrame(*this, Ring, mStackingHeight, AFGBuildableStorage::StaticClass(), TEXT("SiloRing"));
+    HyperstorageParts::ShowFrame(*this, *Body, Ring, mStackingHeight, AFGBuildableStorage::StaticClass(), TEXT("SiloRing"));
 }
 
 void AHyperstorageContainer::BeginPlay()
@@ -395,6 +395,14 @@ bool AHyperstorageContainer::PasteSettings_Implementation(UFGFactoryClipboardSet
     else if (Copy)
         AskForRules(Copy->Rules, Player);
     return Copy != nullptr;
+}
+
+/** Taking a skin off puts the class defaults' material on every part, the lights too. */
+void AHyperstorageContainer::OnSkinCustomizationApplied_Implementation(TSubclassOf<UFGFactoryCustomizationDescriptor_Skin> Skin)
+{
+    Super::OnSkinCustomizationApplied_Implementation(Skin);
+    if (HasActorBegunPlay())
+        ShowRules();
 }
 
 /** Each port's light: white for anything, cyan for chosen items, amber for leftovers, dark when off. */
