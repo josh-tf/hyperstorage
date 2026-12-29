@@ -828,13 +828,6 @@ def clear():
         bpy.data.objects.remove(obj, do_unlink=True)
 
 
-# As Teleport Logistics' icons (its render-icons-blender.py): the game's own icon camera, measured from its meshes and icons, a corner
-# 45 degrees round, 17 down, 22.3 degrees wide; and suns matched to its light: energy, size, colour, from (to the camera, its left, up).
-ICON_WIDTH, ICON_FROM = math.radians(22.3), Vector((1, -1, math.sqrt(2) * math.tan(math.radians(17)))).normalized()
-ICON_LIGHTS = ((14, .6, (.93, .96, 1), (.1, 1, 1.1)), (1.6, .8, (.85, .9, 1), (.6, -1, .6)), (3.5, .5, (.85, .92, 1), (-1, .3, .9)),
-               (1.1, 1, (.85, .88, 1), (1, .2, .35)))
-
-
 def icon(name, files):
     """Transparent, in the game's own textures (vanilla/), at each size in files."""
     import preview_scene
@@ -847,43 +840,8 @@ def icon(name, files):
         obj.data.flip_normals()
     if name == "Splitter":
         turned(parts, Matrix.Rotation(math.pi, 4, "Z"))
-    scene = bpy.context.scene
-    camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
-    scene.collection.objects.link(camera)
-    scene.camera, camera.data.angle, camera.data.clip_end = camera, ICON_WIDTH, 20000
-    camera.rotation_euler = (-ICON_FROM).to_track_quat("-Z", "Y").to_euler()
-    bpy.context.view_layer.update()
-    turn, half = camera.matrix_world.to_quaternion(), math.tan(ICON_WIDTH / 2)
-    points = [turn.inverted() @ (o.matrix_world @ v.co) for o in parts for v in o.data.vertices]
-    # Back until the outline just fits the square, seen from its middle.
-    reach = [[max(sign * p[i] + half * p.z for p in points) for sign in (1, -1)] for i in (0, 1)]
-    z = max(map(sum, reach)) / (2 * half)
-
-    def middle(i):
-        low, high = min(p[i] for p in points), max(p[i] for p in points)
-        for _ in range(40):
-            at = (low + high) / 2
-            edges = [(p[i] - at) / (z - p.z) for p in points]
-            low, high = (at, high) if max(edges) + min(edges) > 0 else (low, at)
-        return at
-    camera.location = turn @ Vector((middle(0), middle(1), z))
-    front = Vector((ICON_FROM.x, ICON_FROM.y, 0)).normalized()
-    left = Vector((front.y, -front.x, 0))
-    for energy, size, colour, at in ICON_LIGHTS:
-        sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-        sun.data.energy, sun.data.angle, sun.data.color = energy, size, colour
-        sun.rotation_euler = (front * at[0] + left * at[1] + Vector((0, 0, at[2]))).to_track_quat("Z", "Y").to_euler()
-        scene.collection.objects.link(sun)
-    scene.world = bpy.data.worlds.new("sky")
-    scene.world.use_nodes = True
-    scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.10, .12, .19, 1)
-    scene.render.film_transparent = True
-    scene.render.engine = "CYCLES"  # EEVEE leaves purple specks when there is no graphics card
-    scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.max_bounces = 192, False, 4
-    for size, file in files.items():
-        scene.render.resolution_x = scene.render.resolution_y = size
-        scene.render.filepath = str(ROOT / file)
-        bpy.ops.render.render(write_still=True)
+    from icons import shoot  # every mod's icon camera and light
+    shoot(parts, {size: ROOT / file for size, file in files.items()})
 
 
 def stacked(name):
