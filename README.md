@@ -188,7 +188,6 @@ There is nothing to research yet: everything is unlocked from the start. Researc
 
 - One item waiting at the front of a belt holds up the ones behind it. If Leftovers is blocked, connect a belt to the side port or make room on it.
 - An output set to Anything gives what lies first in the container. It doesn't mix items evenly.
-- Hyperstorage's text is in English only for now.
 - Beta: the rules are checked on a dedicated server by the mod's own tests, but playing on one with other players hasn't been tried yet.
 
 ## Before you uninstall
@@ -198,6 +197,10 @@ Empty and dismantle your containers and tanks first. They go with the mod, and s
 [Report a problem](https://github.com/josh-tf/hyperstorage/issues)
 
 Use the same mod version on host and clients, and keep a backup of saves you test with.
+
+## Help translate
+
+Hyperstorage follows your game's language: English and 12 more. They are machine translations, so corrections are welcome. See [translations](translations/README.md).
 
 ## See also
 

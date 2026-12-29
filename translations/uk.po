@@ -1,0 +1,722 @@
+# Hyperstorage Ukrainian translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hyperstorage\n"
+"Language-Team: \n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,AddItem"
+msgid "+ Item"
+msgstr "+ Предмет"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,AnyFluid"
+msgid "Any fluid"
+msgstr "Будь-яка рідина"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Blocked"
+msgid "Stopped: Leftovers is blocked. Its belt is full or too slow."
+msgstr "Зупинено: вихід «Решта» заблоковано. Його конвеєр заповнений або надто повільний."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Bottom"
+msgid "Bottom"
+msgstr "Внизу"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,BottomLeft"
+msgid "Bottom left"
+msgstr "Внизу ліворуч"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,BottomRight"
+msgid "Bottom right"
+msgstr "Внизу праворуч"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Cancel"
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Chosen"
+msgid "{0} of {1} chosen"
+msgstr "Вибрано: {0} з {1}"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Collector"
+msgid "Hyper Collector Vault"
+msgstr "Сховище-з’єднувач Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,CollectorInfo"
+msgid "Holds 200 stacks. Four belts in, one out."
+msgstr "Вміщує 200 стеків. Чотири конвеєри на вході, один на виході."
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,ConfigDescription"
+msgid "Your own game's preferences; they change nothing for other players."
+msgstr "Налаштування лише для вашої гри; на інших гравців вони не впливають."
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,ConfigName"
+msgid "Hyperstorage"
+msgstr "Hyperstorage"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Contents"
+msgid "Contents"
+msgstr "Вміст"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Copy"
+msgid "Copy"
+msgstr "Копіювати"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Done"
+msgid "Done"
+msgstr "Готово"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Double"
+msgid "Hyper Double Container"
+msgstr "Подвійний контейнер Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,DoubleInfo"
+msgid "Holds 96 stacks. Low and wide: two belts in, two out, side by side."
+msgstr "Вміщує 96 стеків. Низький і широкий: два конвеєри на вході, два на виході, поруч."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,East"
+msgid "east"
+msgstr "схід"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,Empty"
+msgid "Empty"
+msgstr "Спорожнити"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,EmptyCancel"
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,EmptyPipes"
+msgid "Tank and its pipes"
+msgstr "Резервуар і труби"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,EmptyTank"
+msgid "Tank only"
+msgstr "Лише резервуар"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Fine"
+msgid "{0} full"
+msgstr "Заповнено на {0}"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,FirstItem"
+msgid "The first item that arrives"
+msgstr "Перший предмет, що надійде"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FlowAbove"
+msgid "Above a level"
+msgstr "Вище рівня"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FlowAlways"
+msgid "Always"
+msgstr "Завжди"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FlowBatch"
+msgid "In batches"
+msgstr "Порціями"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FlowBelow"
+msgid "Up to a level"
+msgstr "До рівня"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FlowOff"
+msgid "Off"
+msgstr "Вимк."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FluidIn"
+msgid "Stopped: a pipe going in has a fluid this doesn't take. To change fluid, empty the tank and its pipes."
+msgstr "Зупинено: у трубі на вході рідина, яку цей резервуар не приймає. Щоб змінити рідину, спорожніть резервуар і його труби."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FluidOut"
+msgid "Stopped: a pipe going out still has another fluid in it. Empty the tank and its pipes."
+msgstr "Зупинено: у трубі на виході ще лишилася інша рідина. Спорожніть резервуар і його труби."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveAnything"
+msgid "Anything"
+msgstr "Усе"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveLeftovers"
+msgid "Leftovers"
+msgstr "Решта"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveOff"
+msgid "Off"
+msgstr "Вимк."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveOnly"
+msgid "Only these"
+msgstr "Лише ці"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GivesNothing"
+msgid "Nothing yet"
+msgstr "Поки нічого"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Half"
+msgid "Hyper Half Container"
+msgstr "Половинний контейнер Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,HalfInfo"
+msgid "Holds 24 stacks, as many as the game's Storage Container, in half its length. One belt in, one out."
+msgstr "Вміщує 24 стеки, як стандартний Контейнер, за вдвічі меншої довжини. Один конвеєр на вході, один на виході."
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,HyperTab"
+msgid "Hyper"
+msgstr "Hyper"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,HyperTabName"
+msgid "Show in the Hyper build menu tab"
+msgstr "Показувати на вкладці Hyper у меню будівництва"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,HyperTabTip"
+msgid "Off: containers and tanks sit beside the game's own.\n\nOn: they move to their own Hyper tab, which the other Hyper mods share when installed."
+msgstr "Вимк.: контейнери й резервуари розташовані поруч зі стандартними.\n\nУвімк.: вони переходять на окрему вкладку Hyper, спільну з іншими модами Hyper, якщо їх установлено."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InHere"
+msgid "in this container"
+msgstr "у цьому контейнері"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Input"
+msgid "Input"
+msgstr "Вхід"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,InputNumber"
+msgid "Input {0}"
+msgstr "Вхід {0}"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InputOff"
+msgid "{0}: off"
+msgstr "{0}: вимк."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InputOn"
+msgid "{0}: on"
+msgstr "{0}: увімк."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InputsLabel"
+msgid "INPUTS"
+msgstr "ВХОДИ"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepAnything"
+msgid "Anything"
+msgstr "Усе"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepAsked"
+msgid "What the outputs give"
+msgstr "Те, що видають виходи"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepExcept"
+msgid "All but these"
+msgstr "Усе, крім цих"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepOnly"
+msgid "Only these"
+msgstr "Лише ці"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepsLabel"
+msgid "WHAT IT KEEPS"
+msgstr "ЩО ЗБЕРІГАТИ"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Keys"
+msgid "{0} or Esc closes without saving"
+msgstr "{0} або Esc — закрити без збереження"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,LeaveLabel"
+msgid "LEAVE IN HERE"
+msgstr "ЛИШАТИ ТУТ"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,LeaveNone"
+msgid "nothing"
+msgstr "нічого"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Left"
+msgid "Left"
+msgstr "Ліворуч"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,LeftoversHint"
+msgid "Leftovers: what the container doesn't keep or has no room for."
+msgstr "Решта: те, що контейнер не зберігає або для чого немає місця."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,LevelAbove"
+msgid "gives what is over"
+msgstr "видає все понад"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,LevelBelow"
+msgid "fills up to"
+msgstr "заповнює до"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,LevelFrom"
+msgid "starts at"
+msgstr "починає з"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,LevelTo"
+msgid "stops at"
+msgstr "припиняє на"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Most"
+msgid "At most, of each item"
+msgstr "Максимум кожного предмета"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,NoItems"
+msgid "No items chosen"
+msgstr "Предмети не вибрано"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,NoLimit"
+msgid "no limit"
+msgstr "без ліміту"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,NoWay"
+msgid "Stopped: an item it doesn't keep is waiting, and no Leftovers output has a belt."
+msgstr "Зупинено: чекає предмет, який контейнер не зберігає, а до жодного виходу «Решта» не підведено конвеєр."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,North"
+msgid "north"
+msgstr "північ"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,NorthEast"
+msgid "north-east"
+msgstr "пн. схід"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,NorthWest"
+msgid "north-west"
+msgstr "пн. захід"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,OnlyFluid"
+msgid "Only {0}"
+msgstr "Лише {0}"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,OpenRules"
+msgid "Rules"
+msgstr "Правила"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Output"
+msgid "Output"
+msgstr "Вихід"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,OutputNumber"
+msgid "Output {0}"
+msgstr "Вихід {0}"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,OutputsLabel"
+msgid "WHAT EACH OUTPUT GIVES"
+msgstr "ЩО ВИДАЄ КОЖЕН ВИХІД"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Paste"
+msgid "Paste"
+msgstr "Вставити"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PortLeft"
+msgid "left"
+msgstr "ліворуч"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PortRight"
+msgid "right"
+msgstr "праворуч"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PortSide"
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PortSideHalf"
+msgid "{0} ({1}, {2})"
+msgstr "{0} ({1}, {2})"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PresetNormal"
+msgid "Normal"
+msgstr "Звичайний"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetNormalWhat"
+msgid "keeps and gives anything"
+msgstr "зберігає і видає все"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetOne"
+msgid "One item"
+msgstr "Один предмет"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetOneWhat"
+msgid "the first one that arrives"
+msgstr "перший, що надійде"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PresetOverflow"
+msgid "Overflow"
+msgstr "Переповнення"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetOverflowWhat"
+msgid "fills up, then passes on"
+msgstr "заповниться, потім пропускає"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetSorter"
+msgid "Sorter"
+msgstr "Сортувальник"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetSorterWhat"
+msgid "an item for each output"
+msgstr "по предмету на кожен вихід"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PresetsLabel"
+msgid "START FROM"
+msgstr "ПОЧАТИ З"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Right"
+msgid "Right"
+msgstr "Праворуч"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,RulesTitle"
+msgid "{0}: rules"
+msgstr "{0}: правила"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Save"
+msgid "Save"
+msgstr "Зберегти"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,Schematic"
+msgid "Hyperstorage"
+msgstr "Hyperstorage"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Search"
+msgid "Search items"
+msgstr "Пошук предметів"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,SectionContainers"
+msgid "Hyperstorage Containers"
+msgstr "Контейнери Hyperstorage"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,SectionTanks"
+msgid "Hyperstorage Tanks"
+msgstr "Резервуари Hyperstorage"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,SidePort"
+msgid "Side port"
+msgstr "Бічний порт"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Silo"
+msgid "Hyper Item Silo"
+msgstr "Предметний силос Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,SiloInfo"
+msgid "Holds 1,000,000 of a single item. Two belts in, two out."
+msgstr "Вміщує 1 000 000 штук одного предмета. Два конвеєри на вході, два на виході."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,South"
+msgid "south"
+msgstr "південь"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,SouthEast"
+msgid "south-east"
+msgstr "пд. схід"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,SouthWest"
+msgid "south-west"
+msgstr "пд. захід"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Splitter"
+msgid "Hyper Splitter Vault"
+msgstr "Сховище-розгалужувач Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,SplitterInfo"
+msgid "Holds 200 stacks. One belt in, four out."
+msgstr "Вміщує 200 стеків. Один конвеєр на вході, чотири на виході."
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Standard"
+msgid "Hyper Container"
+msgstr "Контейнер Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,StandardInfo"
+msgid "Holds 48 stacks in the space of the game's Storage Container. One belt in, one out."
+msgstr "Вміщує 48 стеків і займає стільки ж місця, скільки стандартний Контейнер. Один конвеєр на вході, один на виході."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,TakeOut"
+msgid "{0} (click to take it off the list)"
+msgstr "{0} (натисніть, щоб прибрати зі списку)"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Tall"
+msgid "Hyper Tall Container"
+msgstr "Високий контейнер Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,TallInfo"
+msgid "Holds 96 stacks in the space of the game's Industrial Storage Container. Two belts in, two out, one above the other."
+msgstr "Вміщує 96 стеків і займає стільки ж місця, скільки стандартний Промисловий контейнер. Два конвеєри на вході, два на виході, один над одним."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankAmount"
+msgid "{0} of {1} m³ ({2})"
+msgstr "{0} з {1} м³ ({2})"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankBatches"
+msgid "Batches"
+msgstr "Порції"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankBatchesWhat"
+msgid "gives from 80% to 20%"
+msgstr "видає з 80% до 20%"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankByproduct"
+msgid "Byproduct first"
+msgstr "Спершу побічний"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankByproductWhat"
+msgid "last input tops up to 30%"
+msgstr "останній вхід — до 30%"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankFuel"
+msgid "Hyper Fuel Silo"
+msgstr "Паливний силос Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankFuelInfo"
+msgid "Holds 12,000 m³ of one fuel, from Fuel to Ionized Fuel, and refuses anything else. Two pipes in, two out."
+msgstr "Вміщує 12 000 м³ одного виду палива, від звичайного Палива до Іонізованого палива, і не приймає нічого іншого. Дві труби на вході, дві на виході."
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankGas"
+msgid "Hyper Gas Tank"
+msgstr "Газовий резервуар Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankGasInfo"
+msgid "Holds 10,000 m³ of Nitrogen Gas, and refuses anything else. One pipe in, three out."
+msgstr "Вміщує 10 000 м³ Азоту і не приймає нічого іншого. Одна труба на вході, три на виході."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankHolds"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankIns"
+msgid "WHEN EACH INPUT FILLS IT"
+msgstr "КОЛИ ВХОДИ ЗАПОВНЮЮТЬ РЕЗЕРВУАР"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankLarge"
+msgid "Hyper Large Tank"
+msgstr "Великий резервуар Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankLargeInfo"
+msgid "Holds 5,000 m³ of any fluid. Two pipes in, two out, each with a rule of its own."
+msgstr "Вміщує 5000 м³ будь-якої рідини. Дві труби на вході, дві на виході, у кожної своє правило."
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankMulti"
+msgid "Hyper Multi Tank"
+msgstr "Складений резервуар Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankMultiInfo"
+msgid "Four numbered tanks on one base. Each holds 1,250 m³ of a fluid of its own, with one pipe in and one out."
+msgstr "Чотири пронумеровані резервуари на одній основі. Кожен вміщує 1250 м³ власної рідини, з однією трубою на вході й однією на виході."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankNormalWhat"
+msgid "every port open"
+msgstr "усі порти відкриті"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankNumber"
+msgid "Tank {0}"
+msgstr "Резервуар {0}"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankOil"
+msgid "Hyper Oil Silo"
+msgstr "Нафтовий силос Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankOilInfo"
+msgid "Holds 25,000 m³ of Crude Oil or Heavy Oil Residue, and refuses anything else. Two pipes in, three out."
+msgstr "Вміщує 25 000 м³ Сирої нафти або Мазуту і не приймає нічого іншого. Дві труби на вході, три на виході."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankOuts"
+msgid "WHEN EACH OUTPUT GIVES"
+msgstr "КОЛИ ВИХОДИ ВИДАЮТЬ РІДИНУ"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankOverflowWhat"
+msgid "last output from 95%"
+msgstr "останній вихід з 95%"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankReserve"
+msgid "Reserve"
+msgstr "Запас"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankReserveWhat"
+msgid "keeps half for output 1"
+msgstr "половина — для виходу 1"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankSilo"
+msgid "Hyper Fluid Silo"
+msgstr "Рідинний силос Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankSiloInfo"
+msgid "Holds 50,000 m³ of any fluid. Two pipes in, three out, each with a rule of its own."
+msgstr "Вміщує 50 000 м³ будь-якої рідини. Дві труби на вході, три на виході, у кожної своє правило."
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankSmall"
+msgid "Hyper Small Tank"
+msgstr "Малий резервуар Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankSmallInfo"
+msgid "Holds 400 m³ of any fluid, as much as the game's Fluid Buffer. One pipe in, one out, each with a rule of its own."
+msgstr "Вміщує 400 м³ будь-якої рідини, як стандартна Цистерна. Одна труба на вході, одна на виході, у кожної своє правило."
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankWater"
+msgid "Hyper Water Tower"
+msgstr "Водонапірна вежа Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankWaterInfo"
+msgid "Holds 10,000 m³ of Water and lifts it 40 m without a pump. One pipe in, three out."
+msgstr "Вміщує 10 000 м³ Води й піднімає її на 40 м без помпи. Одна труба на вході, три на виході."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Top"
+msgid "Top"
+msgstr "Вгорі"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,TopLeft"
+msgid "Top left"
+msgstr "Вгорі ліворуч"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,TopRight"
+msgid "Top right"
+msgstr "Вгорі праворуч"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Vault"
+msgid "Hyper Vault"
+msgstr "Сховище Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,VaultInfo"
+msgid "Holds 200 stacks. Four belts in, four out."
+msgstr "Вміщує 200 стеків. Чотири конвеєри на вході, чотири на виході."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,West"
+msgid "west"
+msgstr "захід"
+

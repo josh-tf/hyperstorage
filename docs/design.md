@@ -180,4 +180,3 @@ server.
 To do:
 - A client on a server: not tried yet.
 - MAM research and final costs. For now every size is unlocked from the start, at first-guess costs.
-- Translations.
