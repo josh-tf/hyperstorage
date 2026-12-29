@@ -64,8 +64,9 @@ inline void Fade(UStaticMeshComponent *Part, USceneComponent *Root, const FVecto
     Part->LDMaxDrawDistance = Part->CachedMaxDrawDistance = 25000.f;
 }
 
-/** Under a building of this kind that stands Up cm above it, a building wears Model, its support frame; alone it takes it off. Each machine sees to its own. */
-inline void ShowFrame(AFGBuildable &Under, TObjectPtr<UFGColoredInstanceMeshProxy> &Frame, double Up, const UClass *Kind, const FString &Model)
+/** Under a building of this kind that stands Up cm above it, a building wears Model, its support frame; alone it takes it off. Each machine sees to its own.
+    A skin finds only a class's own parts, so the frame takes Body's material, and is made again once that changes. */
+inline void ShowFrame(AFGBuildable &Under, const UStaticMeshComponent &Body, TObjectPtr<UFGColoredInstanceMeshProxy> &Frame, double Up, const UClass *Kind, const FString &Model)
 {
     const FVector Top = Under.GetActorLocation() + FVector(0, 0, Up);
     FHitResult Hit;
@@ -73,17 +74,20 @@ inline void ShowFrame(AFGBuildable &Under, TObjectPtr<UFGColoredInstanceMeshProx
     Under.GetWorld()->LineTraceSingleByChannel(Hit, Top - FVector(0, 0, 20), Top + FVector(0, 0, 100), ECC_Visibility, Not);
     const AActor *On = Hit.GetActor();
     const bool bStacked = On && On->IsA(Kind) && On->GetActorLocation().Equals(Top, 5);
-    if (bStacked == (Frame != nullptr))
-        return;
-    if (!bStacked)
+    static const FName Factory(TEXT("factory")); // the painted slot, in every model
+    UMaterialInterface *Look = Body.GetMaterial(Body.GetMaterialIndex(Factory));
+    if (Frame && (!bStacked || (Look && Frame->GetMaterial(Frame->GetMaterialIndex(Factory)) != Look)))
     {
         Frame->DestroyComponent();
         Frame = nullptr;
-        return;
     }
+    if (!bStacked || Frame)
+        return;
     // Made when needed, as Hyperpipes' lights are: hiding a part does not take it out of the game's instances.
     Frame = NewObject<UFGColoredInstanceMeshProxy>(&Under);
     Frame->SetStaticMesh(Mesh(Model));
+    if (Look)
+        Frame->SetMaterial(Frame->GetMaterialIndex(Factory), Look);
     Frame->SetCollisionProfileName(TEXT("BlockAll"));
     Frame->SetMobility(EComponentMobility::Static);
     Frame->SetOptimizationCategory(EDistanceCullCategory::FGDCC_BuildingBig);

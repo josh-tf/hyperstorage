@@ -169,6 +169,7 @@ class HYPERSTORAGE_API AHyperstorageTank : public AFGBuildableFactory
     float GetStackHeight() const { return StackHeight; }
 
   protected:
+    virtual void OnSkinCustomizationApplied_Implementation(TSubclassOf<class UFGFactoryCustomizationDescriptor_Skin> Skin) override;
     /** In cm and m³. GaugeBase is where the fill bars start; Lift is how high its outputs push without a pump, m. */
     void Shape(const TCHAR *Model, const FVector &Size, float Holds, float GaugeBase, float Lift, const TArray<FHyperstoragePipeAt> &Inputs, const TArray<FHyperstoragePipeAt> &Outputs, int32 RoomCount = 1, bool bBand = true);
     /** Full names of the only fluids it takes. */

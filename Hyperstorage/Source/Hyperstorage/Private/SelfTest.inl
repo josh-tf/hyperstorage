@@ -10,12 +10,15 @@
 #include "FGCategory.h"
 #include "FGCharacterPlayer.h"
 #include "FGConstructDisqualifier.h"
+#include "FGFactoryColoringTypes.h"
 #include "FGFactoryConnectionComponent.h"
 #include "FGInventoryComponent.h"
 #include "FGInventoryLibrary.h"
 #include "FGRecipeManager.h"
 #include "FGUseableInterface.h"
 #include "Hologram/FGHologram.h"
+#include "HyperstorageParts.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 struct FHyperstorageSelfTest
 {
@@ -50,6 +53,16 @@ struct FHyperstorageSelfTest
     {
         ++(bPass ? Passes : Failures);
         UE_LOG(LogHyperstorage, Display, TEXT("SELFTEST %s: %s"), bPass ? TEXT("pass") : TEXT("FAIL"), *What);
+    }
+    /** What the Customizer's Reset does to a building that has skins, as another mod can give ours. */
+    static void TakeSkinOff(AFGBuildable *From)
+    {
+        FindFProperty<FClassProperty>(AFGBuildable::StaticClass(), TEXT("mFactorySkinClass"))->SetObjectPropertyValue_InContainer(From, UFGFactorySkinActorData::StaticClass());
+        struct
+        {
+            UClass *Skin = nullptr;
+        } None;
+        From->ProcessEvent(From->FindFunctionChecked(TEXT("ApplySkinData")), &None);
     }
     /** Buildings snap to whole metres, so a port must be a whole number of them to the side or no belt meets it straight. */
     static bool OnGrid(const FVector &Side) { return Side.GridSnap(100.).Equals(Side, .1); }
@@ -262,6 +275,30 @@ struct FHyperstorageSelfTest
                 return Each;
         return nullptr;
     }
+    /** The material of the painted slot, and another put there, as a skin does. */
+    static UMaterialInterface *Look(const UStaticMeshComponent *Part) { return Part ? Part->GetMaterial(Part->GetMaterialIndex(TEXT("factory"))) : nullptr; }
+    static UStaticMeshComponent *BodyOf(const AActor *Of) { return FindObjectFast<UStaticMeshComponent>(const_cast<AActor *>(Of), TEXT("Body")); }
+    /** Runs Then after checking that the frame Model of Of follows its building's finish, on and off, and is left alone between. */
+    void FollowsFinish(AActor *Of, const FString &Model, TFunction<void()> Then)
+    {
+        UStaticMeshComponent *Body = BodyOf(Of);
+        UMaterialInterface *Plain = Look(Body), *Finish = HyperstorageParts::Colour(TEXT("Any"));
+        const UStaticMeshComponent *Before = PartOf(Of, Model);
+        Check(Plain && Finish && Look(Before) == Plain, Model + TEXT(" has its building's look"));
+        Later(1.2f, [=, this] {
+            Check(PartOf(Of, Model) == Before, Model + TEXT(" is not made again while nothing changes"));
+            Body->SetMaterial(Body->GetMaterialIndex(TEXT("factory")), Finish);
+            Later(1.2f, [=, this] {
+                const UStaticMeshComponent *Dressed = PartOf(Of, Model);
+                Check(Look(Dressed) == Finish && Dressed->IsRegistered(), Model + TEXT(" takes its building's finish"));
+                Body->SetMaterial(Body->GetMaterialIndex(TEXT("factory")), Plain);
+                Later(1.2f, [=, this] {
+                    Check(Look(PartOf(Of, Model)) == Plain, Model + TEXT(" loses the finish with its building"));
+                    Then();
+                });
+            });
+        });
+    }
     /** A tank wears its frame under another of its kind, and only then. */
     void Frames()
     {
@@ -280,10 +317,12 @@ struct FHyperstorageSelfTest
                 const UStaticMeshComponent *Part = PartOf(Low, Model);
                 Check(Part && Part->GetMaterial(0) && bHit && FMath::Abs(Hit.ImpactPoint.X - At.X - Kind.Width / 2) < 10, FString::Printf(TEXT("%s is there under another, and solid (%d, %.0f out)"), *Model, Part != nullptr, Hit.ImpactPoint.X - At.X));
                 Check(!PartOf(High, Model), Model + TEXT(" is not on the one on top"));
-                High->Destroy();
-                Later(2, [=, this] {
-                    Check(!PartOf(Low, Model), Model + TEXT(" goes with what stood on it"));
-                    Low->Destroy();
+                FollowsFinish(Low, Model, [=, this] {
+                    High->Destroy();
+                    Later(2, [=, this] {
+                        Check(!PartOf(Low, Model), Model + TEXT(" goes with what stood on it"));
+                        Low->Destroy();
+                    });
                 });
             });
         }
@@ -303,10 +342,12 @@ struct FHyperstorageSelfTest
             Check(Ring(Low) && Ring(Low)->GetMaterial(0) && bHit && FMath::Abs(Hit.ImpactPoint.X - At.X - 474) < 3, TEXT("a Silo under another wears its ring, and it is solid"));
             Check(!Ring(High), TEXT("a Silo with nothing on it has no ring"));
             Check(Ring(Under) != nullptr, TEXT("a Silo under the game's container wears its ring"));
-            High->Destroy(), Game->Destroy();
-            Later(2, [=, this] {
-                Check(!Ring(Low) && !Ring(Under), TEXT("the ring goes with what stood on it"));
-                Low->Destroy(), Under->Destroy();
+            FollowsFinish(Low, TEXT("SM_HyperstorageSiloRing"), [=, this] {
+                High->Destroy(), Game->Destroy();
+                Later(2, [=, this] {
+                    Check(!Ring(Low) && !Ring(Under), TEXT("the ring goes with what stood on it"));
+                    Low->Destroy(), Under->Destroy();
+                });
             });
         });
     }
@@ -626,7 +667,10 @@ struct FHyperstorageSelfTest
               TEXT("rules, the presets"));
         // The lights follow. The colours are assets, which a server loads too.
         const auto Colour = [&](const TCHAR *Name) { return GetNameSafe(this->Part(Big, Name)->GetMaterial(0)); };
-        Check(Colour(TEXT("Output0Light")).EndsWith(TEXT("Chosen")) && Colour(TEXT("Output1Light")).EndsWith(TEXT("Off")) && Colour(TEXT("Output3Light")).EndsWith(TEXT("Leftovers")) && Colour(TEXT("Reject0Light")).EndsWith(TEXT("Chosen")), TEXT("rules, each port's light shows its rule"));
+        const auto Shows = [&] { return Colour(TEXT("Output0Light")).EndsWith(TEXT("Chosen")) && Colour(TEXT("Output1Light")).EndsWith(TEXT("Off")) && Colour(TEXT("Output3Light")).EndsWith(TEXT("Leftovers")) && Colour(TEXT("Reject0Light")).EndsWith(TEXT("Chosen")); };
+        Check(Shows(), TEXT("rules, each port's light shows its rule"));
+        TakeSkinOff(Big);
+        Check(Shows(), TEXT("rules, and still does once a skin is taken off"));
         Big->Destroy();
         Small->Destroy();
     }
@@ -982,8 +1026,18 @@ struct FHyperstorageSelfTest
         using EPreset = EHyperstorageTankPreset;
         Check(Good.Preset(EPreset::Normal) == Fresh && Whens(EPreset::Overflow) == TEXT("0 0 0 0 1 ") && Whens(EPreset::Reserve) == TEXT("0 0 0 1 1 ") && Whens(EPreset::Byproduct) == TEXT("0 2 0 0 0 ") && Whens(EPreset::Batches) == TEXT("0 0 3 3 3 "), TEXT("tank rules, the presets"));
         const auto Colour = [&](const TCHAR *Name) { return GetNameSafe(this->Part(Silo, Name)->GetMaterial(0)); };
-        Check(Colour(TEXT("PipeIn0Light")).EndsWith(TEXT("Off")) && Colour(TEXT("PipeOut0Light")).EndsWith(TEXT("Leftovers")) && Colour(TEXT("PipeOut1Light")).EndsWith(TEXT("Chosen")) && Colour(TEXT("PipeOut2Light")).EndsWith(TEXT("Any")), TEXT("tank rules, each port's light shows its rule"));
+        const auto Shows = [&] { return Colour(TEXT("PipeIn0Light")).EndsWith(TEXT("Off")) && Colour(TEXT("PipeOut0Light")).EndsWith(TEXT("Leftovers")) && Colour(TEXT("PipeOut1Light")).EndsWith(TEXT("Chosen")) && Colour(TEXT("PipeOut2Light")).EndsWith(TEXT("Any")); };
+        Check(Shows(), TEXT("tank rules, each port's light shows its rule"));
         Silo->SetStored(0, Water, 1000);
+        Silo->ShowLevels();
+        const auto Tinted = [&](const TCHAR *Name) { return Cast<UMaterialInstanceDynamic>(this->Part(Silo, Name)->GetMaterial(0)); };
+        UMaterialInstanceDynamic *Before = Tinted(TEXT("Gauge0"));
+        const FLinearColor Was = Before ? Before->K2_GetVectorParameterValue(TEXT("Emissive Color")) : FLinearColor::Black;
+        TakeSkinOff(Silo);
+        // Another one, as the Reset did put the default back.
+        UMaterialInstanceDynamic *After = Tinted(TEXT("Gauge0"));
+        Check(Shows() && Before && After && Was != FLinearColor::Black && After != Before && After->K2_GetVectorParameterValue(TEXT("Emissive Color")) == Was,
+              TEXT("tank rules, the lights and the fluid's colour are still there once a skin is taken off"));
         Silo->Empty(0);
         Check(Silo->GetStored(0) == 0 && !Silo->GetFluid(0) && Silo->GetRules() == Good, TEXT("a tank is emptied and keeps its rules"));
         Silo->Destroy(), Small->Destroy(), Of->Destroy();
