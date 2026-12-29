@@ -91,15 +91,8 @@ options.static_mesh_import_data.auto_generate_collision = False
 options.static_mesh_import_data.generate_lightmap_u_vs = False
 options.static_mesh_import_data.normal_import_method = unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS
 editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem) or unreal.new_object(unreal.StaticMeshEditorSubsystem)
-reduction = unreal.StaticMeshReductionOptions()
-reduction.set_editor_property("auto_compute_lod_screen_size", False)
-levels = []
-for triangles, screen in ((1.0, 1.0), (0.45, 0.35), (0.15, 0.12), (0.05, 0.04)):
-    level = unreal.StaticMeshReductionSettings()
-    level.set_editor_property("percent_triangles", triangles)
-    level.set_editor_property("screen_size", screen)
-    levels.append(level)
-reduction.set_editor_property("reduction_settings", levels)
+# When each simpler model takes over: how much of the screen the building fills. The game's containers have .2-.3 for their first.
+SCREEN = [1.0, .25, .08]
 
 
 def model(name, bounds, boxes):
@@ -115,8 +108,15 @@ def model(name, bounds, boxes):
     for got, wanted in zip((box.min, box.max), bounds):
         if max(abs(a - b) for a, b in zip((got.x, got.y, got.z), wanted)) > 2:
             raise RuntimeError("%s was imported with the wrong size or axes: %s" % (name, box))
-    if want is slots and editor.set_lods(mesh, reduction) != len(levels):
-        raise RuntimeError("Could not make LODs for " + name)
+    if want is slots:  # our own, not Unreal's reducer, which bends the port frames
+        for level in range(1, len(SCREEN)):
+            if editor.import_lod(mesh, level, str(assets / "lods" / ("SM_Hyperstorage%s_LOD%d.obj" % (name, level)))) != level:
+                raise RuntimeError("Could not import LOD %d of %s" % (level, name))
+            for section in range(mesh.get_num_sections(level)):
+                if editor.get_lod_material_slot(mesh, level, section) >= len(found):
+                    raise RuntimeError("LOD %d of %s has a material of its own" % (level, name))
+        if not editor.set_lod_screen_sizes(mesh, SCREEN):
+            raise RuntimeError("Could not set when the LODs of %s show" % name)
     # Boxes, for the build gun, the Use key and the player to hit.
     editor.remove_collisions(mesh)
     geometry = unreal.KAggregateGeom()
