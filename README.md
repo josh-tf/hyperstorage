@@ -198,6 +198,14 @@ Empty and dismantle your containers and tanks first. They go with the mod, and s
 
 Use the same mod version on host and clients, and keep a backup of saves you test with.
 
+## Works with
+
+None of these are needed, but they work well together:
+
+- **[Hypermonitors](https://github.com/josh-tf/hypermonitors)**: monitors read every container, silo and fluid tank: what is in it, how full it is, and the time until it is full or empty.
+- **[Hyperdepot](https://github.com/josh-tf/hyperdepot)**: builds, crafts and researches straight from your containers, and its upload key empties them into the Dimensional Depot. Fluid tanks are not included.
+- **[Hyperpipes](https://github.com/josh-tf/hyperpipes)**: each tank port passes as much as the pipe on it, so faster pipes work at full speed.
+
 ## Help translate
 
 Hyperstorage follows your game's language: English and 12 more. They are machine translations, so corrections are welcome. See [translations](translations/README.md).
