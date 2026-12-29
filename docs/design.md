@@ -123,8 +123,9 @@ silo tank. A size is a row in a table: width, bays, height, ports. A ninth size 
 - **Fill gauge.** One glowing bar per bay, a separate mesh scaled to the fill. The server sends fill as one byte, only when it changes
   by a step (1/20), so a busy container costs next to nothing.
 - **Triangles** at full detail: Half 9,600, Standard 16,900, Tall 26,700, Double 28,400, Splitter and Collector 39,100, Vault 42,700, Silo 50,400
-  (vanilla container 18,239, Industrial 27,719). LODs come from the import, as in the
-  other mods; trim the Vault if the game test shows a cost.
+  (vanilla container 18,239, Industrial 27,719). `assets/lods/` has two simpler models of each
+  (small parts left out whole, bevels melted), because Unreal's own reducer bends the port frames. Remake them after changing a model:
+  the satisfactory folder's `tools/blender-parts/lods.py`, with `PRINTS=1`; trim the Vault if the game test shows a cost.
 
 ### Fixed by the game
 - Ports at the vanilla spots: 1 m and 5 m up, 4 m from the middle; on 10 m wide sizes 2 m either side of the middle. To the side always whole metres, as the grid is 1 m (tanks too).
