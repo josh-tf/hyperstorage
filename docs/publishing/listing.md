@@ -102,8 +102,9 @@ There is nothing to research yet: everything is unlocked from the start. Researc
 ## Good to know
 
 - One item waiting at the front of a belt holds up the ones behind it. If Leftovers is blocked, connect a belt to the side port or make room on it.
-- Hyperstorage's text is in English only for now.
 - Beta: the rules are checked on a dedicated server by the mod's own tests, but playing on one with other players hasn't been tried yet.
+
+The mod follows your game's language: English and 12 more, AI-translated. [Fixes are welcome](https://github.com/josh-tf/hyperstorage#help-translate).
 
 ## Before you uninstall
 

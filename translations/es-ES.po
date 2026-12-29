@@ -1,0 +1,722 @@
+# Hyperstorage Spanish (Spain) translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hyperstorage\n"
+"Language-Team: \n"
+"Language: es-ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,AddItem"
+msgid "+ Item"
+msgstr "+ Objeto"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,AnyFluid"
+msgid "Any fluid"
+msgstr "Cualquier fluido"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Blocked"
+msgid "Stopped: Leftovers is blocked. Its belt is full or too slow."
+msgstr "Parado: el sobrante está bloqueado. Su cinta está llena o es demasiado lenta."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Bottom"
+msgid "Bottom"
+msgstr "Abajo"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,BottomLeft"
+msgid "Bottom left"
+msgstr "Inf. izquierda"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,BottomRight"
+msgid "Bottom right"
+msgstr "Inf. derecha"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Cancel"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Chosen"
+msgid "{0} of {1} chosen"
+msgstr "{0} de {1} elegidos"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Collector"
+msgid "Hyper Collector Vault"
+msgstr "Bóveda colectora Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,CollectorInfo"
+msgid "Holds 200 stacks. Four belts in, one out."
+msgstr "Guarda 200 pilas. Cuatro cintas de entrada y una de salida."
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,ConfigDescription"
+msgid "Your own game's preferences; they change nothing for other players."
+msgstr "Preferencias solo para ti: no cambian nada para los demás jugadores."
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,ConfigName"
+msgid "Hyperstorage"
+msgstr "Hyperstorage"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Contents"
+msgid "Contents"
+msgstr "Contenido"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Copy"
+msgid "Copy"
+msgstr "Copiar"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Done"
+msgid "Done"
+msgstr "Listo"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Double"
+msgid "Hyper Double Container"
+msgstr "Contenedor doble Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,DoubleInfo"
+msgid "Holds 96 stacks. Low and wide: two belts in, two out, side by side."
+msgstr "Guarda 96 pilas. Bajo y ancho: dos cintas de entrada y dos de salida, una al lado de la otra."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,East"
+msgid "east"
+msgstr "este"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,Empty"
+msgid "Empty"
+msgstr "Vaciar"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,EmptyCancel"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,EmptyPipes"
+msgid "Tank and its pipes"
+msgstr "Tanque y tuberías"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,EmptyTank"
+msgid "Tank only"
+msgstr "Solo el tanque"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Fine"
+msgid "{0} full"
+msgstr "Llenado: {0}"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,FirstItem"
+msgid "The first item that arrives"
+msgstr "El primer objeto que llegue"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FlowAbove"
+msgid "Above a level"
+msgstr "Desde un nivel"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FlowAlways"
+msgid "Always"
+msgstr "Siempre"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FlowBatch"
+msgid "In batches"
+msgstr "Por tandas"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FlowBelow"
+msgid "Up to a level"
+msgstr "Hasta un nivel"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FlowOff"
+msgid "Off"
+msgstr "Desactivada"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FluidIn"
+msgid "Stopped: a pipe going in has a fluid this doesn't take. To change fluid, empty the tank and its pipes."
+msgstr "Parado: una tubería de entrada tiene un fluido que aquí no se admite. Para cambiar de fluido, vacía el tanque y sus tuberías."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,FluidOut"
+msgid "Stopped: a pipe going out still has another fluid in it. Empty the tank and its pipes."
+msgstr "Parado: una tubería de salida todavía tiene otro fluido. Vacía el tanque y sus tuberías."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveAnything"
+msgid "Anything"
+msgstr "Todo"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveLeftovers"
+msgid "Leftovers"
+msgstr "Sobrante"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveOff"
+msgid "Off"
+msgstr "Desactivada"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GiveOnly"
+msgid "Only these"
+msgstr "Solo estos"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,GivesNothing"
+msgid "Nothing yet"
+msgstr "Nada todavía"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Half"
+msgid "Hyper Half Container"
+msgstr "Medio contenedor Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,HalfInfo"
+msgid "Holds 24 stacks, as many as the game's Storage Container, in half its length. One belt in, one out."
+msgstr "Guarda 24 pilas, tantas como el Contenedor de almacenamiento del juego, en la mitad de longitud. Una cinta de entrada y una de salida."
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,HyperTab"
+msgid "Hyper"
+msgstr "Hyper"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,HyperTabName"
+msgid "Show in the Hyper build menu tab"
+msgstr "Mostrar en la pestaña Hyper del menú de construcción"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,HyperTabTip"
+msgid "Off: containers and tanks sit beside the game's own.\n\nOn: they move to their own Hyper tab, which the other Hyper mods share when installed."
+msgstr "Desactivado: los contenedores y tanques aparecen junto a los del juego.\n\nActivado: pasan a su propia pestaña Hyper, que comparten con los demás mods Hyper si están instalados."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InHere"
+msgid "in this container"
+msgstr "en este contenedor"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Input"
+msgid "Input"
+msgstr "Entrada"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,InputNumber"
+msgid "Input {0}"
+msgstr "Entrada {0}"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InputOff"
+msgid "{0}: off"
+msgstr "{0}: desactivada"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InputOn"
+msgid "{0}: on"
+msgstr "{0}: activada"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,InputsLabel"
+msgid "INPUTS"
+msgstr "ENTRADAS"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepAnything"
+msgid "Anything"
+msgstr "Todo"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepAsked"
+msgid "What the outputs give"
+msgstr "Lo que dan las salidas"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepExcept"
+msgid "All but these"
+msgstr "Todo menos estos"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepOnly"
+msgid "Only these"
+msgstr "Solo estos"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,KeepsLabel"
+msgid "WHAT IT KEEPS"
+msgstr "QUÉ GUARDA"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Keys"
+msgid "{0} or Esc closes without saving"
+msgstr "{0} o Esc para cerrar sin guardar"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,LeaveLabel"
+msgid "LEAVE IN HERE"
+msgstr "DEJAR AQUÍ"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,LeaveNone"
+msgid "nothing"
+msgstr "nada"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Left"
+msgid "Left"
+msgstr "Izquierda"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,LeftoversHint"
+msgid "Leftovers: what the container doesn't keep or has no room for."
+msgstr "Sobrante: lo que el contenedor no guarda o para lo que no tiene sitio."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,LevelAbove"
+msgid "gives what is over"
+msgstr "da lo que pase del"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,LevelBelow"
+msgid "fills up to"
+msgstr "llena hasta el"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,LevelFrom"
+msgid "starts at"
+msgstr "empieza al"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,LevelTo"
+msgid "stops at"
+msgstr "para al"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Most"
+msgid "At most, of each item"
+msgstr "Máximo de cada objeto"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,NoItems"
+msgid "No items chosen"
+msgstr "Ningún objeto elegido"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,NoLimit"
+msgid "no limit"
+msgstr "sin límite"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,NoWay"
+msgid "Stopped: an item it doesn't keep is waiting, and no Leftovers output has a belt."
+msgstr "Parado: hay un objeto en espera que el contenedor no guarda, y ninguna salida de sobrante tiene cinta."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,North"
+msgid "north"
+msgstr "norte"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,NorthEast"
+msgid "north-east"
+msgstr "noreste"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,NorthWest"
+msgid "north-west"
+msgstr "noroeste"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,OnlyFluid"
+msgid "Only {0}"
+msgstr "Solo {0}"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,OpenRules"
+msgid "Rules"
+msgstr "Reglas"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Output"
+msgid "Output"
+msgstr "Salida"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,OutputNumber"
+msgid "Output {0}"
+msgstr "Salida {0}"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,OutputsLabel"
+msgid "WHAT EACH OUTPUT GIVES"
+msgstr "QUÉ DA CADA SALIDA"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Paste"
+msgid "Paste"
+msgstr "Pegar"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PortLeft"
+msgid "left"
+msgstr "izquierda"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PortRight"
+msgid "right"
+msgstr "derecha"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PortSide"
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PortSideHalf"
+msgid "{0} ({1}, {2})"
+msgstr "{0} ({1}, {2})"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PresetNormal"
+msgid "Normal"
+msgstr "Normal"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetNormalWhat"
+msgid "keeps and gives anything"
+msgstr "guarda y da de todo"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetOne"
+msgid "One item"
+msgstr "Un solo objeto"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetOneWhat"
+msgid "the first one that arrives"
+msgstr "el primero que llegue"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PresetOverflow"
+msgid "Overflow"
+msgstr "Rebose"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetOverflowWhat"
+msgid "fills up, then passes on"
+msgstr "se llena y luego deja pasar"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetSorter"
+msgid "Sorter"
+msgstr "Clasificador"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,PresetSorterWhat"
+msgid "an item for each output"
+msgstr "un objeto por salida"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,PresetsLabel"
+msgid "START FROM"
+msgstr "EMPEZAR CON"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Right"
+msgid "Right"
+msgstr "Derecha"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,RulesTitle"
+msgid "{0}: rules"
+msgstr "{0}: reglas"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Save"
+msgid "Save"
+msgstr "Guardar"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,Schematic"
+msgid "Hyperstorage"
+msgstr "Hyperstorage"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Search"
+msgid "Search items"
+msgstr "Buscar objetos"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,SectionContainers"
+msgid "Hyperstorage Containers"
+msgstr "Contenedores Hyperstorage"
+
+#: Hyperstorage.cpp
+msgctxt "Hyperstorage,SectionTanks"
+msgid "Hyperstorage Tanks"
+msgstr "Tanques Hyperstorage"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,SidePort"
+msgid "Side port"
+msgstr "Salida lateral"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Silo"
+msgid "Hyper Item Silo"
+msgstr "Silo de objetos Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,SiloInfo"
+msgid "Holds 1,000,000 of a single item. Two belts in, two out."
+msgstr "Guarda 1.000.000 de unidades de un solo objeto. Dos cintas de entrada y dos de salida."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,South"
+msgid "south"
+msgstr "sur"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,SouthEast"
+msgid "south-east"
+msgstr "sureste"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,SouthWest"
+msgid "south-west"
+msgstr "suroeste"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Splitter"
+msgid "Hyper Splitter Vault"
+msgstr "Bóveda divisora Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,SplitterInfo"
+msgid "Holds 200 stacks. One belt in, four out."
+msgstr "Guarda 200 pilas. Una cinta de entrada y cuatro de salida."
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Standard"
+msgid "Hyper Container"
+msgstr "Contenedor Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,StandardInfo"
+msgid "Holds 48 stacks in the space of the game's Storage Container. One belt in, one out."
+msgstr "Guarda 48 pilas en el espacio del Contenedor de almacenamiento del juego. Una cinta de entrada y una de salida."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,TakeOut"
+msgid "{0} (click to take it off the list)"
+msgstr "{0} (haz clic para quitarlo de la lista)"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Tall"
+msgid "Hyper Tall Container"
+msgstr "Contenedor alto Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,TallInfo"
+msgid "Holds 96 stacks in the space of the game's Industrial Storage Container. Two belts in, two out, one above the other."
+msgstr "Guarda 96 pilas en el espacio del Contenedor de almacenamiento industrial del juego. Dos cintas de entrada y dos de salida, una encima de la otra."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankAmount"
+msgid "{0} of {1} m³ ({2})"
+msgstr "{0} de {1} m³ ({2})"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankBatches"
+msgid "Batches"
+msgstr "Tandas"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankBatchesWhat"
+msgid "gives from 80% to 20%"
+msgstr "da del 80 % al 20 %"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankByproduct"
+msgid "Byproduct first"
+msgstr "Subproducto primero"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankByproductWhat"
+msgid "last input tops up to 30%"
+msgstr "última entrada hasta el 30 %"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankFuel"
+msgid "Hyper Fuel Silo"
+msgstr "Silo de combustible Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankFuelInfo"
+msgid "Holds 12,000 m³ of one fuel, from Fuel to Ionized Fuel, and refuses anything else. Two pipes in, two out."
+msgstr "Guarda 12.000 m³ de un solo combustible, del Combustible al Combustible ionizado, y rechaza todo lo demás. Dos tuberías de entrada y dos de salida."
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankGas"
+msgid "Hyper Gas Tank"
+msgstr "Tanque de gas Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankGasInfo"
+msgid "Holds 10,000 m³ of Nitrogen Gas, and refuses anything else. One pipe in, three out."
+msgstr "Guarda 10.000 m³ de Gas nitrógeno y rechaza todo lo demás. Una tubería de entrada y tres de salida."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankHolds"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankIns"
+msgid "WHEN EACH INPUT FILLS IT"
+msgstr "CUÁNDO CADA ENTRADA LLENA EL TANQUE"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankLarge"
+msgid "Hyper Large Tank"
+msgstr "Tanque grande Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankLargeInfo"
+msgid "Holds 5,000 m³ of any fluid. Two pipes in, two out, each with a rule of its own."
+msgstr "Guarda 5000 m³ de cualquier fluido. Dos tuberías de entrada y dos de salida, cada una con su propia regla."
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankMulti"
+msgid "Hyper Multi Tank"
+msgstr "Tanque múltiple Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankMultiInfo"
+msgid "Four numbered tanks on one base. Each holds 1,250 m³ of a fluid of its own, with one pipe in and one out."
+msgstr "Cuatro tanques numerados sobre una misma base. Cada uno guarda 1250 m³ de su propio fluido, con una tubería de entrada y una de salida."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankNormalWhat"
+msgid "every port open"
+msgstr "todos los puertos abiertos"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankNumber"
+msgid "Tank {0}"
+msgstr "Tanque {0}"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankOil"
+msgid "Hyper Oil Silo"
+msgstr "Silo de petróleo Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankOilInfo"
+msgid "Holds 25,000 m³ of Crude Oil or Heavy Oil Residue, and refuses anything else. Two pipes in, three out."
+msgstr "Guarda 25.000 m³ de Petróleo crudo o de Residuo de petróleo pesado y rechaza todo lo demás. Dos tuberías de entrada y tres de salida."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankOuts"
+msgid "WHEN EACH OUTPUT GIVES"
+msgstr "CUÁNDO CADA SALIDA DA FLUIDO"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankOverflowWhat"
+msgid "last output from 95%"
+msgstr "última salida desde el 95 %"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankReserve"
+msgid "Reserve"
+msgstr "Reserva"
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,TankReserveWhat"
+msgid "keeps half for output 1"
+msgstr "mitad para la salida 1"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankSilo"
+msgid "Hyper Fluid Silo"
+msgstr "Silo de fluidos Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankSiloInfo"
+msgid "Holds 50,000 m³ of any fluid. Two pipes in, three out, each with a rule of its own."
+msgstr "Guarda 50.000 m³ de cualquier fluido. Dos tuberías de entrada y tres de salida, cada una con su propia regla."
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankSmall"
+msgid "Hyper Small Tank"
+msgstr "Tanque pequeño Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankSmallInfo"
+msgid "Holds 400 m³ of any fluid, as much as the game's Fluid Buffer. One pipe in, one out, each with a rule of its own."
+msgstr "Guarda 400 m³ de cualquier fluido, tanto como el Regulador de fluidos del juego. Una tubería de entrada y una de salida, cada una con su propia regla."
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankWater"
+msgid "Hyper Water Tower"
+msgstr "Torre de agua Hyper"
+
+#: HyperstorageTank.cpp
+msgctxt "Hyperstorage,TankWaterInfo"
+msgid "Holds 10,000 m³ of Water and lifts it 40 m without a pump. One pipe in, three out."
+msgstr "Guarda 10.000 m³ de Agua y la eleva 40 m sin bomba. Una tubería de entrada y tres de salida."
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Top"
+msgid "Top"
+msgstr "Arriba"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,TopLeft"
+msgid "Top left"
+msgstr "Sup. izquierda"
+
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,TopRight"
+msgid "Top right"
+msgstr "Sup. derecha"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,Vault"
+msgid "Hyper Vault"
+msgstr "Bóveda Hyper"
+
+#: HyperstorageContainer.cpp
+msgctxt "Hyperstorage,VaultInfo"
+msgid "Holds 200 stacks. Four belts in, four out."
+msgstr "Guarda 200 pilas. Cuatro cintas de entrada y cuatro de salida."
+
+#: HyperstorageTankWindow.cpp
+msgctxt "Hyperstorage,West"
+msgid "west"
+msgstr "oeste"
+
