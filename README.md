@@ -8,7 +8,7 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 
 ## Get started
 
-1. Build a container. They are unlocked from the start, in the build menu's **Hyperstorage Containers** and **Hyperstorage Tanks** sections, after the game's **Storage**. Prefer them in one place? Pause menu > **Mods** > **Hyperstorage** > **Show in the Hyper build menu tab** moves them to their own **Hyper** tab, shared with the other Hyper mods when installed.
+1. Build a container. They unlock with the game's own: the containers with the **Industrial Storage Container** (Tier 4), the tanks with the **Industrial Fluid Buffer** (Tier 5). Both are in the build menu's **Hyperstorage Containers** and **Hyperstorage Tanks** sections, after the game's **Storage**. Prefer them in one place? Pause menu > **Mods** > **Hyperstorage** > **Show in the Hyper build menu tab** moves them to their own **Hyper** tab, shared with the other Hyper mods when installed.
 2. Connect belts as usual. Without rules it works as the game's do.
 3. Use the container (the interact key) and press **Rules**. A tank opens its rules straight away.
 
@@ -182,7 +182,7 @@ Every pipe has its own rule. A port passes as much as the pipe on it, so faster 
 | Water Tower | 80 Steel Beam, 80 Steel Pipe, 40 Copper Sheet |
 | Fuel Silo, Gas Tank | 80 Steel Beam, 60 Steel Pipe, 50 Copper Sheet |
 
-There is nothing to research yet: everything is unlocked from the start. Research and other costs may come in a later version.
+There is nothing extra to research: the containers unlock with the game's Industrial Storage Container and the tanks with its Industrial Fluid Buffer. Saves from version 0.4.2 or earlier keep everything unlocked. Costs may change in a later version.
 
 ## Good to know
 

@@ -240,18 +240,39 @@ class HYPERSTORAGE_API UHyperstorageTankGasRecipe : public UHyperstorageRecipe
 };
 
 UCLASS()
+class HYPERSTORAGE_API UHyperstorageContainerUnlock : public UFGUnlockRecipe
+{
+    GENERATED_BODY()
+  public:
+    UHyperstorageContainerUnlock()
+    {
+        mRecipes = {UHyperstorageHalfRecipe::StaticClass(), UHyperstorageStandardRecipe::StaticClass(), UHyperstorageTallRecipe::StaticClass(), UHyperstorageDoubleRecipe::StaticClass(), UHyperstorageVaultRecipe::StaticClass(), UHyperstorageSplitterRecipe::StaticClass(), UHyperstorageCollectorRecipe::StaticClass(), UHyperstorageSiloRecipe::StaticClass()};
+    }
+};
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankUnlock : public UFGUnlockRecipe
+{
+    GENERATED_BODY()
+  public:
+    UHyperstorageTankUnlock()
+    {
+        mRecipes = {UHyperstorageTankSmallRecipe::StaticClass(), UHyperstorageTankLargeRecipe::StaticClass(), UHyperstorageTankSiloRecipe::StaticClass(), UHyperstorageTankMultiRecipe::StaticClass(), UHyperstorageTankOilRecipe::StaticClass(), UHyperstorageTankFuelRecipe::StaticClass(), UHyperstorageTankWaterRecipe::StaticClass(), UHyperstorageTankGasRecipe::StaticClass()};
+    }
+};
+/** All of them. */
+UCLASS()
 class HYPERSTORAGE_API UHyperstorageUnlock : public UFGUnlockRecipe
 {
     GENERATED_BODY()
   public:
     UHyperstorageUnlock()
     {
-        mRecipes = {UHyperstorageHalfRecipe::StaticClass(), UHyperstorageStandardRecipe::StaticClass(), UHyperstorageTallRecipe::StaticClass(), UHyperstorageDoubleRecipe::StaticClass(), UHyperstorageVaultRecipe::StaticClass(), UHyperstorageSplitterRecipe::StaticClass(), UHyperstorageCollectorRecipe::StaticClass(), UHyperstorageSiloRecipe::StaticClass(),
-                    UHyperstorageTankSmallRecipe::StaticClass(), UHyperstorageTankLargeRecipe::StaticClass(), UHyperstorageTankSiloRecipe::StaticClass(), UHyperstorageTankMultiRecipe::StaticClass(), UHyperstorageTankOilRecipe::StaticClass(), UHyperstorageTankFuelRecipe::StaticClass(), UHyperstorageTankWaterRecipe::StaticClass(), UHyperstorageTankGasRecipe::StaticClass()};
+        mRecipes = GetDefault<UHyperstorageContainerUnlock>()->GetRecipesToUnlock();
+        mRecipes.Append(GetDefault<UHyperstorageTankUnlock>()->GetRecipesToUnlock());
     }
 };
 
-/** Unlocks everything from the start. For now: docs/design.md has the MAM research that replaces it. */
+/** Up to 0.4.2 every save was given this one, with everything in it. No longer given, but saves that have it keep it all. */
 UCLASS()
 class HYPERSTORAGE_API UHyperstorageSchematic : public UFGSchematic
 {
@@ -260,7 +281,24 @@ class HYPERSTORAGE_API UHyperstorageSchematic : public UFGSchematic
     UHyperstorageSchematic();
 };
 
-/** Server: gives the schematic to every save. */
+/** The containers, once the game's Industrial Storage Container is unlocked. */
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageContainerSchematic : public UFGSchematic
+{
+    GENERATED_BODY()
+  public:
+    UHyperstorageContainerSchematic();
+};
+/** The tanks, once the game's Industrial Fluid Buffer is. */
+UCLASS()
+class HYPERSTORAGE_API UHyperstorageTankSchematic : public UFGSchematic
+{
+    GENERATED_BODY()
+  public:
+    UHyperstorageTankSchematic();
+};
+
+/** Server: unlocks ours with the game's own. */
 UCLASS()
 class HYPERSTORAGE_API AHyperstorageSubsystem : public AModSubsystem
 {
@@ -271,7 +309,7 @@ class HYPERSTORAGE_API AHyperstorageSubsystem : public AModSubsystem
 
   private:
     void Unlock();
-    FTimerHandle Retry;
+    FTimerHandle Checking;
 };
 
 UCLASS()

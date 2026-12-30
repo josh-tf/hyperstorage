@@ -1218,6 +1218,37 @@ struct FHyperstorageSelfTest
         Later(20, [this] { ReadTankCases(TEXT("loaded"), [this] { Finish(); }); });
     }
 
+    /** How many of these can be built. */
+    int32 Unlocked(const UFGUnlockRecipe *Of) const
+    {
+        int32 Count = 0;
+        for (const TSubclassOf<UFGRecipe> &Recipe : Of->GetRecipesToUnlock())
+            Count += AFGRecipeManager::Get(World)->IsRecipeAvailable(Recipe);
+        return Count;
+    }
+    void CheckUnlocked(int32 Containers, int32 TankCount, const TCHAR *When)
+    {
+        const int32 Boxes = Unlocked(GetDefault<UHyperstorageContainerUnlock>()), Fluid = Unlocked(GetDefault<UHyperstorageTankUnlock>());
+        Check(Boxes == Containers && Fluid == TankCount, FString::Printf(TEXT("%s: %d of 8 containers and %d of 8 tanks are unlocked"), When, Boxes, Fluid));
+    }
+    /** Ours unlock with the game's milestones: Tier 4 Industrial Storage Container, Tier 5 Industrial Fluid Buffer. */
+    void Milestones(TFunction<void()> Then)
+    {
+        const auto Reach = [this](const TCHAR *Name) {
+            AFGSchematicManager::Get(World)->GiveAccessToSchematic(Load<UFGSchematic>(FString(TEXT("Schematics/Progression/")) + Name), nullptr, ESchematicUnlockFlags::Force);
+        };
+        CheckUnlocked(0, 0, TEXT("a new game"));
+        Reach(TEXT("Schematic_5-3"));
+        Later(3, [=, this] {
+            CheckUnlocked(8, 0, TEXT("after the container milestone"));
+            Reach(TEXT("Schematic_5-5"));
+            Later(3, [=, this] {
+                CheckUnlocked(8, 8, TEXT("after the tank milestone"));
+                Then();
+            });
+        });
+    }
+
     static void Run(AHyperstorageSubsystem *On)
     {
         auto *Test = new FHyperstorageSelfTest{On}; // for as long as the server runs
@@ -1227,7 +1258,15 @@ struct FHyperstorageSelfTest
         UE_LOG(LogHyperstorage, Display, TEXT("SELFTEST start, %d containers"), Found.Num());
         Test->NameTankCases();
         if (Found.Num())
+        {
+            Test->CheckUnlocked(8, 8, TEXT("a loaded save"));
             return Test->Kept(Found);
+        }
+        Test->Milestones([Test] { Test->Fresh(); });
+    }
+    void Fresh()
+    {
+        auto *Test = this;
         Test->TankPlaces();
         Test->TankRules();
         Test->TankBlueprint();

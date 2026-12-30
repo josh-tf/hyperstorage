@@ -170,7 +170,9 @@ Rules for each pipe port, which no buffer in the game has. Pipes meet at the van
 - A blueprint of a tank brings its rules and no fluid.
 
 ## Unlocks and cost
-Research tree in the MAM, open once the vanilla Industrial Storage Container is. Vanilla costs for scale: 10 Iron Plate +
+Containers unlock with the vanilla Industrial Storage Container (Tier 4), tanks with the Industrial Fluid Buffer (Tier 5), as asked in
+issue 17. The server watches the two vanilla recipes, not the milestones, so a mod or ContentLib patch that moves them moves ours. Saves
+that got everything from the start (up to 0.4.2) keep it. Vanilla costs for scale: 10 Iron Plate +
 10 Iron Rod, and 20 Steel Beam + 20 Steel Pipe. These should be affordable mid-game, not Hyperbelt prices, since they are
 useful on vanilla belts too.
 
@@ -180,4 +182,4 @@ server.
 
 To do:
 - A client on a server: not tried yet.
-- MAM research and final costs. For now every size is unlocked from the start, at first-guess costs.
+- Final costs. For now they are first guesses.
