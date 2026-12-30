@@ -7,6 +7,7 @@
 #include "Configuration/Properties/WidgetExtension/CP_Section.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
+#include "FGRecipeManager.h"
 #include "FGSchematicManager.h"
 #include "HyperstorageContainer.h"
 #include "HyperstorageTank.h"
@@ -253,27 +254,58 @@ UHyperstorageSchematic::UHyperstorageSchematic()
     mTechTier = 0;
     mUnlocks.Add(CreateDefaultSubobject<UHyperstorageUnlock>(TEXT("Recipes")));
 }
+UHyperstorageContainerSchematic::UHyperstorageContainerSchematic()
+{
+    mType = ESchematicType::EST_Custom;
+    mDisplayName = NSLOCTEXT("Hyperstorage", "SectionContainers", "Hyperstorage Containers");
+    mTechTier = 0;
+    mUnlocks.Add(CreateDefaultSubobject<UHyperstorageContainerUnlock>(TEXT("Recipes")));
+}
+UHyperstorageTankSchematic::UHyperstorageTankSchematic()
+{
+    mType = ESchematicType::EST_Custom;
+    mDisplayName = NSLOCTEXT("Hyperstorage", "SectionTanks", "Hyperstorage Tanks");
+    mTechTier = 0;
+    mUnlocks.Add(CreateDefaultSubobject<UHyperstorageTankUnlock>(TEXT("Recipes")));
+}
 
 AHyperstorageSubsystem::AHyperstorageSubsystem() { ReplicationPolicy = ESubsystemReplicationPolicy::SpawnOnServer; }
 
 void AHyperstorageSubsystem::BeginPlay()
 {
     Super::BeginPlay();
-    Unlock();
+    GetWorldTimerManager().SetTimer(Checking, this, &AHyperstorageSubsystem::Unlock, 1.f, true, 0.f);
 #if HYPERSTORAGE_SELFTEST
     FTimerHandle Timer;
     GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [this] { FHyperstorageSelfTest::Run(this); }), 10.f, false);
 #endif
 }
 
+// Looks at the recipes rather than the milestones, so it follows whatever unlocks the game's buildings: another mod, a ContentLib patch or
+// the "unlock everything" game setting.
 void AHyperstorageSubsystem::Unlock()
 {
-    AFGSchematicManager *Manager = AFGSchematicManager::Get(GetWorld());
-    if (!Manager) // it can come after the mods' subsystems
-        GetWorldTimerManager().SetTimer(Retry, this, &AHyperstorageSubsystem::Unlock, 1.f, false);
-    else if (!Manager->IsSchematicPurchased(UHyperstorageSchematic::StaticClass()))
-        Manager->GiveAccessToSchematic(UHyperstorageSchematic::StaticClass(), nullptr,
-                                       ESchematicUnlockFlags::Force | ESchematicUnlockFlags::SuppressNarrativeMessages | ESchematicUnlockFlags::BlockTelemetry);
+    AFGSchematicManager *Schematics = AFGSchematicManager::Get(GetWorld());
+    const AFGRecipeManager *Recipes = AFGRecipeManager::Get(GetWorld());
+    if (!Schematics || !Recipes) // they can come after the mods' subsystems
+        return;
+    bool bDone = true;
+    if (!Schematics->IsSchematicPurchased(UHyperstorageSchematic::StaticClass()))
+        for (const auto &[Ours, Path] : {TPair<UClass *, const TCHAR *>{UHyperstorageContainerSchematic::StaticClass(), TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_StorageContainerMk2.Recipe_StorageContainerMk2_C")},
+                                         TPair<UClass *, const TCHAR *>{UHyperstorageTankSchematic::StaticClass(), TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_IndustrialTank.Recipe_IndustrialTank_C")}})
+        {
+            if (Schematics->IsSchematicPurchased(Ours))
+                continue;
+            UClass *Game = LoadClass<UFGRecipe>(nullptr, Path);
+            if (!Game)
+                UE_LOG(LogHyperstorage, Error, TEXT("No %s: %s is unlocked at once"), Path, *Ours->GetName());
+            if (Game && !Recipes->IsRecipeAvailable(Game))
+                bDone = false;
+            else
+                Schematics->GiveAccessToSchematic(Ours, nullptr, ESchematicUnlockFlags::Force | ESchematicUnlockFlags::SuppressNarrativeMessages | ESchematicUnlockFlags::BlockTelemetry);
+        }
+    if (bDone)
+        GetWorldTimerManager().ClearTimer(Checking);
 }
 
 UHyperstorageGameInstanceModule::UHyperstorageGameInstanceModule()
@@ -312,5 +344,5 @@ UHyperstorageWorldModule::UHyperstorageWorldModule()
 {
     bRootModule = true;
     ModSubsystems.Add(AHyperstorageSubsystem::StaticClass());
-    mSchematics.Add(UHyperstorageSchematic::StaticClass());
+    mSchematics = {UHyperstorageSchematic::StaticClass(), UHyperstorageContainerSchematic::StaticClass(), UHyperstorageTankSchematic::StaticClass()};
 }
