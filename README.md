@@ -12,6 +12,8 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 2. Connect belts as usual. Without rules it works as the game's do.
 3. Use the container (the interact key) and press **Rules**. A tank opens its rules straight away.
 
+**[Full documentation on the wiki](https://github.com/josh-tf/hyperstorage/wiki)** · [Examples to copy](https://github.com/josh-tf/hyperstorage/wiki/Examples) · [Report a problem](https://github.com/josh-tf/hyperstorage/issues)
+
 ![A Silo in the game with 578,019 copper ingots in it, beside a Vault, a Splitter Vault and the game's own containers](docs/media/containers.jpg)
 
 ## The containers
@@ -48,60 +50,17 @@ Stack a container on a Silo and a support frame appears under it by itself, as w
 
 ## Rules
 
-![The rules window of a Vault, set up as a sorter](docs/media/rules.png)
+![The rules window of a Splitter Vault, set up as a sorter](docs/media/rules.png)
 
 A new container keeps anything and gives anything, as the game's do. Change only what you need, then press **Save**.
 
-### What it keeps
+- **What it keeps:** anything, only the items you pick, all but those, or just what its outputs give. **At most, of each item** stops one item from shutting out the rest.
+- **What each output gives:** anything, only the items you pick, **Leftovers**, or nothing. **Leave in here** holds some back for you to grab.
+- **Leftovers** are items the container doesn't keep, has enough of, or has no room for. Connect a belt to the side port and they leave there. Without one, an item that is turned away stops its belt, as at a full container in the game.
+- **Start from** has four sets to begin with: **Normal**, **One item**, **Sorter** and **Overflow**. **Copy** and **Paste** carry rules between containers of any size.
+- **Port lights** show each output's rule: white for anything, cyan for chosen items, amber for Leftovers, dark for off.
 
-| Choice | What it does |
-| --- | --- |
-| **Anything** | Keeps every item, until it is full |
-| **Only these** | Keeps the items you pick, up to 12. Pick none and it keeps to the first item that arrives |
-| **All but these** | Keeps everything except the items you pick, up to 12 |
-| **What the outputs give** | Keeps what its outputs are set to give, so there is no second list to fill in |
-
-**At most, of each item** sets a limit for each item, so one can't fill the container and shut out the rest. Whatever is over it becomes Leftovers.
-
-### What each output gives
-
-Every output has its own rule, the side port too.
-
-| Choice | What it does | Port light |
-| --- | --- | --- |
-| **Anything** | Gives whatever is stored | White |
-| **Only these** | Gives the items you pick, up to 12 | Cyan |
-| **Leftovers** | Gives what the container turned away, never what it stored | Amber |
-| **Off** | Gives nothing | Dark |
-
-**Leave in here** holds back that many of each item, so there is always some for you to grab. It is for outputs set to Anything or Only these.
-
-### Leftovers and the side port
-
-Leftovers are items the container doesn't keep, has enough of, or has no room for. They leave by any output set to Leftovers, which is the side port until you change it.
-
-Connecting a belt there is the switch. Without one, an item that is turned away stops its belt, as at a full container in the game.
-
-### Inputs
-
-Turn an input **off** to stop taking from its belt without removing it.
-
-### Start from
-
-Four sets of rules to begin with. Each one replaces the rules in the window, and you can change them before you save.
-
-| Set | What it sets up |
-| --- | --- |
-| **Normal** | Keeps and gives anything, as a new container |
-| **One item** | Keeps only the first item that arrives |
-| **Sorter** | An item for each output, taken from what is already inside. Keeps at most 1,000 of each |
-| **Overflow** | Fills up, then passes everything else on through its outputs. What it stored stays for you |
-
-### Also in the window
-
-- **Copy** and **Paste** carry rules from one container to another, also between sizes.
-- The line at the top says how full the container is, or why a belt has stopped.
-- Items you put in by hand follow what the container keeps. Changing the rules never removes what is already stored.
+Every choice is explained on the wiki, in [Container rules](https://github.com/josh-tf/hyperstorage/wiki/Container-Rules).
 
 ## The fluid tanks
 
@@ -128,42 +87,13 @@ Build a Small Tank, Large Tank, Fluid Silo or Multi Tank on top of another of it
 
 ### Tank rules
 
-Every pipe has its own rule. A port passes as much as the pipe on it, so faster pipes such as [Hyperpipes](https://github.com/josh-tf/hyperpipes) work at full speed.
+Every pipe has its own rule. An input fills **Always**, **Up to a level** or not at all. An output gives **Always**, only what is **Above a level**, **In batches**, or nothing. So a byproduct can go first, or an overflow can open only when the tank is nearly full.
 
-| Port | Choices |
-| --- | --- |
-| Input | **Always**, **Up to a level** or **Off** |
-| Output | **Always**, **Above a level**, **In batches** (from one level down to another) or **Off** |
-
-- **Start from** fills the rules in: **Normal**, **Overflow** (the last output gives only what is over 95%), **Reserve** (stops at half; with more than one output, output 1 can still use the rest), **Byproduct first** (the last input tops up to 30%) or **Batches** (gives from 80% down to 20%).
-- **Any fluid** / **Only ...** keeps a tank to the fluid that is in it, so it refuses others when it is empty too.
-- **Empty** throws away what is in the tank, or in the tank and its pipes. To change fluid, empty both: what stays in the pipe runs back in. Emptying the pipes also empties everything else on them.
-- **Lift** is how high the outputs push without a pump.
-- **Port lights** show the rule: white for always, amber above a level, cyan for up to a level or batches, dark for off. The bars show how full the tank is, in the fluid's colour.
+A port passes as much as the pipe on it, so faster pipes such as [Hyperpipes](https://github.com/josh-tf/hyperpipes) work at full speed. The bars show how full the tank is, in the fluid's colour. More in [Fluid tanks](https://github.com/josh-tf/hyperstorage/wiki/Fluid-Tanks), with [how to change the fluid](https://github.com/josh-tf/hyperstorage/wiki/Fluid-Tanks#changing-the-fluid).
 
 ## Things to build with it
 
-**Sort a mixed belt**
-1. Build a Splitter Vault, connect the mixed belt, and start from **Sorter**.
-2. Pick an item for each of the four outputs.
-3. Connect the side port to the next sorter or an AWESOME Sink. It takes every other item, and anything over the limit.
-
-**A stock for building that never blocks**
-1. Keep **Anything**, with **At most** set to 500.
-2. Turn the outputs **Off**.
-3. Connect the side port to an AWESOME Sink. You always have up to 500 of each item, and the belt keeps moving.
-
-**Clean up a belt with stray items**
-1. Keep **Only these**, with the item that belongs there.
-2. Connect the output to your machines and the side port to a sink.
-
-**Keep some back from the factory**
-1. Set the output to **Anything**, with **Leave in here** at 200.
-2. Your machines get the rest, and 200 of each item stay for you.
-
-**Fill up on the way past**
-1. Put a container in the middle of a belt line and start from **Overflow**.
-2. It fills first, then everything carries on down the line.
+A sorter for a mixed belt, a stock for building that never blocks, a refinery that never stops on its byproduct: step by step in [Examples](https://github.com/josh-tf/hyperstorage/wiki/Examples).
 
 ## Costs
 

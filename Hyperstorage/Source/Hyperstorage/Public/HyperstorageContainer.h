@@ -88,6 +88,7 @@ class HYPERSTORAGE_API AHyperstorageContainer : public AFGBuildableStorage
     /** The inventory asks this before it looks for room, on clients too. */
     bool Allows(TSubclassOf<UObject> Item, int32) const;
 
+    friend struct FHyperstorageShot; // the wiki's pictures, Private/Tests
     UPROPERTY(SaveGame, ReplicatedUsing = ShowRules)
     FHyperstorageRules Rules;
     /** Turned away, in order. */

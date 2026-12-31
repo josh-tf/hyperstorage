@@ -40,7 +40,7 @@ class HYPERSTORAGE_API UHyperstorageWindow : public UFGInteractWidget
     TSharedRef<SWidget> Number(int32 &Value, const FText &Hint);
 
   private:
-    friend struct FHyperstorageShot; // the pictures of it, in research/
+    friend struct FHyperstorageShot; // the wiki's pictures, Private/Tests
     class AHyperstorageContainer *Box() const;
     TSharedRef<SWidget> Picker();
     void FillPicker(const FString &Search);

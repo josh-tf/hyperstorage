@@ -181,6 +181,7 @@ class HYPERSTORAGE_API AHyperstorageTank : public AFGBuildableFactory
 #if HYPERSTORAGE_SELFTEST
     friend struct FHyperstorageSelfTest;
 #endif
+    friend struct FHyperstorageShot; // the wiki's pictures, Private/Tests
     void Measure();
     UFUNCTION()
     void ShowRules();
