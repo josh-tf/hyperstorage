@@ -213,7 +213,7 @@ TSharedRef<SWidget> UHyperstorageWindow::RebuildWidget()
 {
     using namespace HyperstorageWindow;
     const auto TitleBar = Surface(SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(16, 0)[Line(Title(), 18)] +
-                                      SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(54).HeightOverride(42)[Action(INVTEXT("×"), [this] { Close(); })]],
+                                      SHorizontalBox::Slot().AutoWidth()[SNew(SBox).ToolTipText(LOCTEXT("Close", "Close")).WidthOverride(54).HeightOverride(42)[Action(INVTEXT("×"), [this] { Close(); })]],
                                   TitleGrey, FMargin(0));
     const auto Footer = Surface(
         SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(140)[Action(LOCTEXT("Save", "Save"), [this] { Save(); }, [] { return true; })]] +
@@ -405,7 +405,7 @@ TSharedRef<SWidget> UHyperstorageWindow::Picker()
                           [SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1)[SNew(SEditableTextBox).Style(&InputStyle()).HintText(LOCTEXT("Search", "Search items")).ClearKeyboardFocusOnCommit(false).OnTextChanged_Lambda([this](const FText &Typed) { FillPicker(Typed.ToString()); })] +
                            SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16, 0)[Line(TAttribute<FText>::CreateLambda([this] { return FText::Format(LOCTEXT("Chosen", "{0} of {1} chosen"), Picking ? Picking->Num() : 0, FHyperstorageRules::MaxItems); }))] +
                            SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(140)[Action(LOCTEXT("Done", "Done"), [this] { Picking = nullptr, Show(); }, [] { return true; })]]] +
-                      SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(480)[Surface(SNew(SScrollBox) + SScrollBox::Slot()[SAssignNew(List, SVerticalBox)], Well, FMargin(4))]];
+                      SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(480)[Surface(SNew(SScrollBox).ScrollWhenFocusChanges(EScrollWhenFocusChanges::InstantScroll) + SScrollBox::Slot()[SAssignNew(List, SVerticalBox)], Well, FMargin(4))]];
     FillPicker(FString());
     return SNew(SBox).Padding(12)[Body];
 }
@@ -435,11 +435,12 @@ void UHyperstorageWindow::FillPicker(const FString &Search)
             continue;
         const auto Row = SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 10, 0)[Icon(Item, 32)] + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Line(Name, 15)];
         if (Here.Contains(Item))
-            Row->AddSlot().AutoWidth().VAlign(VAlign_Center)[Line(LOCTEXT("InHere", "in this container"), 12, FSlateColor(TextMuted))];
+            Row->AddSlot().AutoWidth().VAlign(VAlign_Center)[Line(LOCTEXT("InHere", "in this container"), 12, TAttribute<FSlateColor>::CreateLambda([this, Item] {
+                return FSlateColor(Picking && Picking->Contains(Item) ? FLinearColor::White : TextMuted);
+            }))];
         List->AddSlot().AutoHeight().Padding(0, 0, 0, 2)
-            [SNew(SButton)
+            [SNew(SHyperstorageButton)
                  .ButtonStyle(&ButtonStyle())
-                 .IsFocusable(false)
                  .ContentPadding(FMargin(10, 4))
                  .ButtonColorAndOpacity_Lambda([this, Item] { return FSlateColor(Picking && Picking->Contains(Item) ? ButtonOrange : ButtonGrey); })
                  .OnClicked_Lambda([this, Item] {
@@ -455,6 +456,7 @@ void UHyperstorageWindow::FillPicker(const FString &Search)
 void UHyperstorageWindow::NativeConstruct()
 {
     Super::NativeConstruct();
+    SetAllNavigationRules(EUINavigationRule::Wrap, NAME_None); // Tab stays in the window
     // Focus on the window, not a field, so the Use key closes it straight away; click a field to type.
     SetKeyboardFocus();
 }
@@ -494,6 +496,8 @@ FReply UHyperstorageWindow::NativeOnPreviewKeyDown(const FGeometry &Geometry, co
     // repeat, so holding the press that opened the window doesn't shut it.
     if (!Key.IsRepeat() && !HyperstorageWindow::IsTyping() && UFGInputLibrary::GetAbbreviatedKeyName(Pressed).EqualTo(HyperstorageWindow::UseKey(GetOwningPlayer())))
         return Close();
+    if (Pressed == EKeys::Tab) // the game leaves it out of its menus too
+        return FReply::Handled().SetNavigation(Key.IsShiftDown() ? EUINavigation::Previous : EUINavigation::Next, ENavigationGenesis::Keyboard);
     return Super::NativeOnPreviewKeyDown(Geometry, Key);
 }
 

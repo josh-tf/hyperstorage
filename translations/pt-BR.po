@@ -50,6 +50,11 @@ msgctxt "Hyperstorage,Chosen"
 msgid "{0} of {1} chosen"
 msgstr "{0} de {1} escolhidos"
 
+#: HyperstorageWindow.cpp
+msgctxt "Hyperstorage,Close"
+msgid "Close"
+msgstr "Fechar"
+
 #: HyperstorageContainer.cpp
 msgctxt "Hyperstorage,Collector"
 msgid "Hyper Collector Vault"
