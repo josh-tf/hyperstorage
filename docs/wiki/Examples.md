@@ -1,6 +1,6 @@
 # Examples
 
-In the pictures, the colour of a line out is the colour of that port's light: white for **Anything**, cyan for **Only these**, amber for **Leftovers**.
+The colour of a port's light shows its rule: white for **Anything**, cyan for **Only these**, amber for **Leftovers**.
 
 **Containers:** [sort a mixed belt](#sort-a-mixed-belt) · [a stock for building](#a-stock-for-building-that-never-blocks) · [clean up a belt](#clean-up-a-belt-with-stray-items) · [keep some back](#keep-some-back-from-the-factory) · [fill up on the way past](#fill-up-on-the-way-past)
 
@@ -8,7 +8,7 @@ In the pictures, the colour of a line out is the colour of that port's light: wh
 
 ## Sort a mixed belt
 
-![A mixed belt into a Splitter Vault, an item out of each of its four outputs, and the rest out of the side port](images/example-sorter.png)
+![A mixed belt runs into the back of a Splitter Vault. Plates, rods, screws and wire each leave on a belt of their own, and concrete from the side port](images/sorter.jpg)
 
 1. Build a Splitter Vault and connect the mixed belt.
 2. Open **Rules** and start from **Sorter**.
@@ -19,7 +19,7 @@ The side port takes every item you didn't pick, and anything over 1,000 of each.
 
 ## A stock for building that never blocks
 
-![Mixed items into a Double, which keeps up to 500 of each; the rest goes from the side port to a sink](images/example-stock.png)
+![A belt of mixed items runs into a Double, and what it has no room for leaves from the side port](images/example-stock.jpg)
 
 1. Keep **Anything**, with **At most, of each item** set to 500.
 2. Turn the outputs **Off**.
@@ -31,7 +31,7 @@ You always have up to 500 of each item to grab, and the belt keeps moving.
 
 ## Clean up a belt with stray items
 
-![A belt of screws with stray plates into a Standard; screws go on to the machines, plates out of the side port](images/example-clean.png)
+![A belt of screws with stray wire runs into a Standard. The screws carry on, and the wire leaves from the side port](images/example-clean.jpg)
 
 1. Keep **Only these**, with the item that belongs on the belt.
 2. Leave the output on **Anything** and connect it to your machines.
@@ -46,7 +46,7 @@ They get the rest, and 200 of each item stay for you.
 
 ## Fill up on the way past
 
-![A belt runs into a Tall and on out of it: the container fills first, then everything carries on](images/example-overflow.png)
+![A belt of concrete runs into a Tall and on out of the other end](images/example-overflow.jpg)
 
 1. Put a container in the middle of a belt line.
 2. Start from **Overflow**.

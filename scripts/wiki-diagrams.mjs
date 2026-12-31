@@ -1,4 +1,4 @@
-// The diagrams on the wiki's Examples page (docs/wiki/images/example-*.png), from the models' renders and the game's item icons.
+// The fluid diagrams on the wiki's Examples page (docs/wiki/images/example-*.png), from the models' renders and the game's item icons.
 // Run: ICONS=<folder of IconDesc_*_256.png> node scripts/wiki-diagrams.mjs   (see brand.mjs for what else it needs)
 import {readFileSync} from 'node:fs';
 import {draw, load, page} from './brand.mjs';
@@ -20,15 +20,6 @@ const diagram = (model, name, width, ins, outs, height = 300) => {
 };
 const f = n => `../wiki/images/example-${n}.png`;
 await draw({
-  [f('sorter')]: diagram('splitter', 'Splitter Vault', 190, [{icons: ['IronPlates', 'IronRods', 'IronScrews', 'Wire', 'Concrete'], text: 'Mixed belt'}],
-    [{icons: ['IronPlates'], text: '', light: 'cyan'}, {icons: ['IronRods'], text: '', light: 'cyan'}, {icons: ['IronScrews'], text: '', light: 'cyan'}, {icons: ['Wire'], text: '', light: 'cyan'},
-      {icons: ['Concrete'], text: 'Side port: everything else', light: 'amber'}], 330),
-  [f('stock')]: diagram('double', 'Double', 190, [{icons: ['IronPlates', 'Concrete', 'Cables'], text: 'Mixed belt'}],
-    [{icons: ['IronPlates', 'Concrete', 'Cables'], text: 'Side port: all over 500', note: 'to an AWESOME Sink', light: 'amber'}], 170),
-  [f('clean')]: diagram('standard', 'Standard', 170, [{icons: ['IronScrews', 'IronScrews', 'IronPlates', 'IronScrews'], text: 'Screws with stray plates'}],
-    [{icons: ['IronScrews'], text: 'To your machines', light: 'white'}, {icons: ['IronPlates'], text: 'Side port: to a sink', light: 'amber'}], 170),
-  [f('overflow')]: diagram('tall', 'Tall', 160, [{icons: ['CopperIngot'], text: 'Belt line in'}],
-    [{icons: ['CopperIngot'], text: 'Carries on when it is full', light: 'amber'}], 210),
   [f('residue')]: diagram('TankLarge', 'Large Tank', 200, [{icons: ['LiquidHeavyOilResidue_Pipe'], text: 'Heavy Oil Residue', note: 'from your refineries'}],
     [{text: 'Output 1: Always', note: 'to the main use', light: 'white'}, {text: 'Output 2: Above 95%', note: 'to a use that never fills up', light: 'amber'}], 290),
   [f('water')]: diagram('TankLarge', 'Large Tank', 200, [{text: 'Input 1: Always', note: 'byproduct water', light: 'white'}, {text: 'Input 2: Up to 30%', note: 'fresh water', light: 'cyan'}],

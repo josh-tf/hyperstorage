@@ -39,10 +39,10 @@ node scripts/make-banner.mjs
 magick -background none -density 384 assets/icon128.svg -resize 128x128 PNG32:Hyperstorage/Resources/Icon128.png
 ```
 
-The wiki's pictures (`docs/wiki/images/`): the Splitter Vault at work, the diagrams, and the windows, which `Private/Tests/HyperstorageWikiCaptureTest.cpp` draws in the editor (its head says how). Replace `docs/media/rules.png` with `ui-rules-sorter.png` when the window changes.
+The wiki's pictures (`docs/wiki/images/`): the containers at work among the game's own belts and items, the fluid diagrams, and the windows, which `Private/Tests/HyperstorageWikiCaptureTest.cpp` draws in the editor (its head says how). Replace `docs/media/rules.png` with `ui-rules-sorter.png` when the window changes.
 
 ```bash
-blender -b --factory-startup --python scripts/wiki-pictures.py -- <folder> 1600 96    # then denoise.sh and magick -flop
+GAME=<asset export, see ../tools/blender-parts/game_scene.py> blender -b --factory-startup --python scripts/wiki-pictures.py -- <folder> 1600 48    # then denoise.sh and magick -flop
 ICONS=<folder of IconDesc_*_256.png> node scripts/wiki-diagrams.mjs
 ```
 

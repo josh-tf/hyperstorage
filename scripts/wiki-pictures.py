@@ -1,6 +1,7 @@
-"""The wiki's pictures of a Splitter Vault: what its port lights look like, and one at work as a sorter.
+"""The wiki's pictures of containers: what the port lights look like, and four at work among the game's own belts and items.
 
-    blender -b --factory-startup --python scripts/wiki-pictures.py -- <folder> <width> <samples> [lights|sorter ...]
+    GAME=<asset export, see tools/blender-parts/game_scene.py> \\
+        blender -b --factory-startup --python scripts/wiki-pictures.py -- <folder> <width> <samples> [lights|sorter|stock|clean|overflow ...]
 
 Then denoise.sh and magick -flop, as docs/models.md.
 """
@@ -13,51 +14,49 @@ spec = importlib.util.spec_from_file_location("tanks", Path(__file__).with_name(
 tk = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tk)
 from parts import *  # noqa: E402,F403
+from game_scene import belts, ground, midday  # noqa: E402
 
-mm, scene_of = tk.mm, tk.preview_scene
+mm = tk.mm
 folder, width, samples, *names = sys.argv[sys.argv.index("--") + 1:]
-# (left of the middle in Blender, upper floor): the light. The picture is flopped, so left here is left there seen from outside.
-RULES = {"lights": {(True, True): "Any", (False, True): "Chosen", (True, False): "Leftovers", (False, False): "Off"},
-         "sorter": {(l, u): "Chosen" for l in (True, False) for u in (True, False)}}
+OUT, IN = 1, -1
+C, L, A, O = "Chosen", "Leftovers", "Any", "Off"
+MIXED = ("plate", "wire", "screw", "concrete", "rod")
+# size, the side port's light, each output's light by (x, floor), belts: (end, x, floor, items), side belt's items, view, shape, lens, room.
+# x and y are Blender's. The pictures are flopped, so left here is left seen from outside.
+SCENES = {
+    "lights": ("Splitter", L, {(-200, 400): A, (200, 400): C, (-200, 0): L, (200, 0): O}, [], None, (.0, 1, .12), .8, 42, 1.03),
+    "sorter": ("Splitter", L, {(x, z): C for x, z in mm.GRID},
+               [(OUT, 200, 400, ("plate",)), (OUT, -200, 400, ("rod",)), (OUT, 200, 0, ("screw",)), (OUT, -200, 0, ("wire",)), (IN, 0, 0, MIXED)],
+               ("concrete",), (.95, 1, .5), .62, 42, 1.22),
+    "stock": ("Double", L, {(-200, 0): O, (200, 0): O}, [(IN, 200, 0, MIXED)], MIXED, (.95, -.8, .55), .56, 42, 1.4),
+    "clean": ("Standard", L, {(0, 0): A}, [(IN, 0, 0, ("screw", "screw", "wire", "screw")), (OUT, 0, 0, ("screw",))], ("wire",), (1, .5, .5), .5, 42, 1.45),
+    "overflow": ("Tall", L, {(0, 0): L, (0, 400): L}, [(IN, 0, 0, ("concrete",)), (OUT, 0, 0, ("concrete",))], None, (1, .55, .4), .56, 42, 1.2),
+}
 
-for name in names or RULES:
+for name in names or SCENES:
+    size, side, rules, runs, aside, view, shape, lens, room = SCENES[name]
     mm.clear()
     for m in list(bpy.data.materials):
         bpy.data.materials.remove(m)
-    vault = mm.model("Splitter")
+    made = mm.model(size)
+    settle(made)  # faces in one plane render black
     lit = {}
-    for o in vault:
+    for o in made:
         if not mm.glows(o) or o.get("gauge"):
             continue
-        xs, ys, zs = ([v.co[i] for v in o.data.vertices] for i in range(3))
-        middle = [(min(a) + max(a)) / 2 for a in (xs, ys, zs)]
-        if o.get("reject"):
-            lit[o] = "Leftovers"
-        elif middle[1] > 300:
-            lit[o] = RULES[name][middle[0] < 0, middle[2] > 400]
-        else:
-            lit[o] = "Any"  # the input
-    if name == "sorter":
-        before = set(bpy.data.objects)
-        bpy.ops.import_scene.gltf(filepath=str(next(up / "hyperbelt/vanilla/SM_ConveyorBelt_Mk6.glb" for up in Path(__file__).resolve().parents if (up / "hyperbelt/vanilla").exists())))
-        sample = next(o for o in set(bpy.data.objects) - before if o.type == "MESH")
-        sample.scale = (100,) * 3
-        bpy.context.view_layer.update()
-        sample.data.materials.clear()
-        sample.data.materials.append(bpy.data.materials.new("game"))
-        sample.hide_render = True
-        for x, floor in mm.GRID:
-            scene_of.belts(sample, x, floor + 100, 430, 1500 if not floor else 1050)
-        aside = mm.meshes()
-        scene_of.belts(sample, 0, 100, 430, 1500)
-        bpy.context.view_layer.update()
-        for o in mm.meshes() - aside:
-            o.matrix_world = Matrix.Rotation(-math.pi / 2, 4, "Z") @ o.matrix_world  # round to the side port
-        scene_of.pioneer(700, 800, 2.4)
-    tk.finish(5)
-    next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == "TEX_SKY").sun_rotation += math.pi  # onto the output end
-    glow = {n: tk.glowing("light " + n, rgb, 1.6 if n != "Off" else 0) for n, rgb in mm.LIGHTS.items()}
+        x, y, z = (sum(f(v.co[i] for v in o.data.vertices) for f in (min, max)) / 2 for i in range(3))
+        # the outputs' own, or the inputs' and the side port's
+        lit[o] = side if o.get("reject") else rules[min(rules, key=lambda p: (p[0] - x) ** 2 + (p[1] + 200 - z) ** 2)] if y > 0 else "Any"
+    tk.finish(5)  # repaints every material there is, so the game's come after it
+    glow = {n: tk.glowing("light " + n, rgb, 1.1 if n != "Off" else 0) for n, rgb in mm.LIGHTS.items()}
     for o, which in lit.items():
         o.data.materials[0] = glow[which]
-    view, shape, aimed = {"lights": ((.0, 1, .12), .8, [o for o in vault if max(v.co.y for v in o.data.vertices) > 400]), "sorter": ((.95, 1, .5), .66, vault)}[name]
-    tk.shoot("%s/%s.png" % (folder, name), aimed, view, int(width), int(samples), shape, 42, 1.03 if name == "lights" else 1.22)
+    ground()
+    for way, x, floor, items in runs:
+        # An input's belts are an output's turned round. Upper ones run on without poles, which would stand in the lower belts.
+        belts((way * x,), floor + 100, 400, 2800, items, not floor, 0 if way == OUT else 180)
+    if aside:  # the side port's: its mouth is at x 498 on a wide one, 248 on a narrow one, and the belt joins 80 further in
+        belts((0,), 100, 410 if mm.SIZES[size][0] > 500 else 170, 2610, aside, True, -90)
+    midday(view)
+    aimed = [o for o in made if max(v.co.y for v in o.data.vertices) > 400] if name == "lights" else made
+    tk.shoot("%s/%s.png" % (folder, name), aimed, view, int(width), int(samples), shape, lens, room)

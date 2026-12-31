@@ -42,7 +42,7 @@ An Item Silo holds one item at a time. While something is in it, any other item 
 
 Every size has one more output than the table says: the **side port**, at the bottom of one long side. It gives [Leftovers](Container-Rules#leftovers) until you change it. Without a belt it does nothing.
 
-![The end and side of a Splitter Vault, with four outputs at the end and the side port round the corner](images/sorter.jpg)
+![A Splitter Vault with a belt on each of its four outputs, and one on the side port round the corner](images/sorter.jpg)
 
 ## Port lights
 
