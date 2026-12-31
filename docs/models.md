@@ -39,6 +39,13 @@ node scripts/make-banner.mjs
 magick -background none -density 384 assets/icon128.svg -resize 128x128 PNG32:Hyperstorage/Resources/Icon128.png
 ```
 
+The wiki's pictures (`docs/wiki/images/`): the containers at work among the game's own belts and items, the fluid diagrams, and the windows, which `Private/Tests/HyperstorageWikiCaptureTest.cpp` draws in the editor (its head says how). Replace `docs/media/rules.png` with `ui-rules-sorter.png` when the window changes.
+
+```bash
+GAME=<asset export, see ../tools/blender-parts/game_scene.py> blender -b --factory-startup --python scripts/wiki-pictures.py -- <folder> 1600 48    # then denoise.sh and magick -flop
+ICONS=<folder of IconDesc_*_256.png> node scripts/wiki-diagrams.mjs
+```
+
 - **Axes:** cm, base at z 0, inputs at -Y, outputs at +Y, the side port at +X.
 - **A size is a row** in `SIZES`; its shell, bays, ports, gauges and collision follow from it.
 - **Slots:** `factory` is the game's shared paint. `decal` is its printed markings (`DecalColor_Masked`: logos, signs, hazard tape) and `panel` its pressed relief (`Decal_Normal`: hatches, slats, tread plate). `stick` puts one of the pictures in `SHEETS` on a surface. Those textures stay in the game: neither the mod nor this repo holds them.

@@ -19,6 +19,7 @@ class HYPERSTORAGE_API UHyperstorageTankWindow : public UHyperstorageWindow
     virtual TSharedRef<SWidget> Other() override;
 
   private:
+    friend struct FHyperstorageShot; // the wiki's pictures, Private/Tests
     class AHyperstorageTank *Tank() const;
     void Take(const FHyperstorageTankRules &From);
     TSharedRef<SWidget> Room(int32 Index);
