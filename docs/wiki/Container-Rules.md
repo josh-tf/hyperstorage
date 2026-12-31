@@ -1,6 +1,6 @@
 # Container rules
 
-Use the container and press **Rules**, under the game's own buttons. Change what you need and press **Save**. Your interact key or Esc closes the window without saving, and **Contents** goes back to the items.
+Use the container and press **Rules**, under the game's own buttons. Change what you need and press **Save**. Your interact key or Esc closes the window without saving, and **Contents** goes back to the items. Tab moves between its buttons and fields, and Enter or Space presses the button with the white outline.
 
 A new container keeps anything and gives anything, as the game's do.
 
