@@ -194,7 +194,7 @@ def bay(shell, y0, y1, kind, door=False):
     mid, wide = (y0 + y1) / 2, y1 - y0
     half = 33
     long = side1 - side0
-    for s, edge in ((1, 2), (-1, 6)):
+    for s in (1, -1):
         if door and s > 0:
             side_port(shell, mid, wide)
             continue
@@ -537,7 +537,7 @@ def tank(base):
                 a = math.radians(a0 + (a1 - a0) * (i + .5) / 6)
                 for d in (-9.5, 9.5):
                     bolt(((r + 3) * math.cos(a), (r + 3) * math.sin(a), z + d), (math.cos(a), math.sin(a), 0), 2.2)
-        for half, (b0, b1) in enumerate(((a0, a0 + 27.6), (a1 - 27.6, a1))):  # plates each side of what stands in the middle
+        for half, b0 in enumerate((a0, a1 - 27.6)):  # plates each side of what stands in the middle
             for tier, (z0, z1) in enumerate(zip(floors, floors[1:])):
                 z0, z1 = z0 + 17, z1 - 17
                 for k in range(2):

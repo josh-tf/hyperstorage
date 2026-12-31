@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 spec = importlib.util.spec_from_file_location("tanks", Path(__file__).with_name("tanks.py"))
 tk = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tk)
-from parts import *  # noqa: E402,F403
+from parts import *  # noqa: E402,F403,I001 - before game_scene, whose ground() is the one used
 from game_scene import belts, ground, midday  # noqa: E402
 
 mm = tk.mm

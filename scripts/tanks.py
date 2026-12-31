@@ -685,7 +685,7 @@ def fuel():
         lathe(0, 0, [(0, long / 2), *((curve(i / 14)[0] - 10, curve(i / 14)[1] - 5) for i in range(15)), (0, curve(1)[1] - 6)], "rubber", 96)
         for i in range(8):
             a = i * 45
-            for u0, u1, n in ((.02, .5, 1), (.53, .93, 1)):
+            for u0, u1 in ((.02, .5), (.53, .93)):
                 skin(curve, u0, u1, a + 1.2, a + 43.8, "primary" if u0 < .5 else "secondary", 0, 14, 2, 6)
             for u in (.09, .43, .6):
                 for b in (6, 39):
@@ -825,7 +825,7 @@ def gas():
                 g = min(gaps, key=lambda g: abs((a0 + a1) / 2 - g[0]))
                 a0, a1 = (a0, min(a1, g[0] - 5)) if (a0 + a1) / 2 < g[0] else (max(a0, g[0] + 5), a1)
             skin(ball, low, high, a0, a1, cell, 0, 16, 2.5, 5)
-            m, inset = (a0 + a1) / 2, (a1 - a0) * .16
+            inset = (a1 - a0) * .16
             if dice.random() < .4 and n == 16:
                 skin(ball, low + 4, high - 4, a0 + inset, a1 - inset, cell, 5, 3, 2, 4)
             for u in (low + 2, high - 2):
@@ -953,7 +953,7 @@ FAMILY = {"Small": (-2300, -1500), "Large": (-1250, -1300), "Multi": (100, -1300
           "Oil": (-2950, 700), "Silo": (-300, 1000), "Water": (1500, 900)}
 
 
-def shoot(file, objects, view, width, samples, shape, lens=42, grow=1.06, aim=0.0):
+def shoot(file, objects, view, width, samples, shape, lens=42, grow=1.06):
     scene = bpy.context.scene
     camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     scene.collection.objects.link(camera)
