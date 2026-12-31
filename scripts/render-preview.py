@@ -1,6 +1,7 @@
 """blender -b <scene.blend> --python scripts/render-preview.py -- <out dir> <width> <samples> <shot ...>: pictures of the preview scene (Cycles)."""
 import sys
 from pathlib import Path
+
 import bpy
 from mathutils import Vector
 

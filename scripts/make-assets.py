@@ -1,8 +1,8 @@
 """Run inside the CSS Unreal Editor: imports Hyperstorage's models, lights and icons from assets/, where scripts/make-models.py
 puts them with their sizes, collision boxes and light colours (models.json).
 """
-from pathlib import Path
 import json
+from pathlib import Path
 
 import unreal
 

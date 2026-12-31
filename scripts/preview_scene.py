@@ -1,6 +1,6 @@
 """The scene Hyperstorage's preview pictures are taken in: both models on foundations with belts, items and a pioneer for scale.
 The containers wear the game's own textures, from vanilla/ (docs/models.md); what stands round them is imitated."""
-from parts import *
+from parts import *  # noqa: F403
 
 BELT = Path(__file__).resolve().parents[2] / "hyperbelt/vanilla/SM_ConveyorBelt_Mk6.glb"
 PAINT = {"primary": (.60, .145, .018), "secondary": (.035, .043, .055), "steel": (.075, .08, .088), "grey": (.23, .235, .24),
